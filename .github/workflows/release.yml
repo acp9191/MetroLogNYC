@@ -9,6 +9,8 @@ concurrency:
 
 jobs:
   build-and-release:
+    # A manual run can pick any branch; only main may ship.
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-26
     environment: release
     timeout-minutes: 20
@@ -27,15 +29,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install semantic-release
-        run: npm ci
-
       - name: Cache DerivedData
         uses: actions/cache@v5
         with:
@@ -48,15 +41,8 @@ jobs:
 
       - name: Determine next version
         id: version
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Dry run to get the next version without publishing
-          OUTPUT=$(npx semantic-release --dry-run --no-ci 2>&1) || true
-          echo "$OUTPUT"
-
-          # Extract the next version from dry run output
-          NEXT_VERSION=$(echo "$OUTPUT" | sed -n 's/.*next release version is \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' | tail -1)
+          NEXT_VERSION=$(scripts/next-release.sh "$RUNNER_TEMP/release-notes.md")
 
           if [ -n "$NEXT_VERSION" ]; then
             echo "version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
@@ -162,8 +148,13 @@ jobs:
       - name: Create GitHub Release
         if: steps.version.outputs.has_version == 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx semantic-release
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
       - name: Clean up keychain
         if: always()

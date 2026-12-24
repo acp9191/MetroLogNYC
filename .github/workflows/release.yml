@@ -3,14 +3,52 @@ name: Release to TestFlight
 on:
   workflow_dispatch:
 
+# A second release waits for the first, so it can't interrupt an upload.
 concurrency:
   group: release
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
-  build-and-release:
+  # Runs on Linux, so a Mac is only used when there is something to ship.
+  version:
     # A manual run can pick any branch; only main may ship.
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      notes: ${{ steps.version.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history, to read the commits since the last version tag
+          fetch-depth: 0
+
+      - name: Determine next version
+        id: version
+        run: |
+          VERSION=$(scripts/next-release.sh "$RUNNER_TEMP/notes.md")
+
+          if [ -z "$VERSION" ]; then
+            echo "No release needed." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          DELIMITER=$(uuidgen)
+          {
+            echo "version=$VERSION"
+            echo "notes<<$DELIMITER"
+            cat "$RUNNER_TEMP/notes.md"
+            echo "$DELIMITER"
+          } >> "$GITHUB_OUTPUT"
+          { echo "## v$VERSION"; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
+
+  build-and-release:
+    needs: version
+    if: needs.version.outputs.version != ''
     runs-on: macos-26
     environment: release
     timeout-minutes: 20
@@ -18,46 +56,22 @@ jobs:
       contents: write
 
     env:
+      # Pinned, so Xcode changes when this line does. Keep in step with ci.yml.
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      VERSION: ${{ needs.version.outputs.version }}
       SCHEME: MetroLogNYC
       PROJECT: MetroLogNYC.xcodeproj
       ARCHIVE_PATH: build/MetroLogNYC.xcarchive
       EXPORT_OPTIONS_PATH: build/ExportOptions.plist
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Cache DerivedData
-        uses: actions/cache@v5
-        with:
-          path: ~/Library/Developer/Xcode/DerivedData
-          key: deriveddata-${{ hashFiles('**/*.swift', '**/*.pbxproj') }}
-          restore-keys: deriveddata-
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.4.app/Contents/Developer
-
-      - name: Determine next version
-        id: version
-        run: |
-          NEXT_VERSION=$(scripts/next-release.sh "$RUNNER_TEMP/release-notes.md")
-
-          if [ -n "$NEXT_VERSION" ]; then
-            echo "version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
-            echo "has_version=true" >> "$GITHUB_OUTPUT"
-            echo "Next version: $NEXT_VERSION"
-          else
-            echo "has_version=false" >> "$GITHUB_OUTPUT"
-            echo "No release needed."
-          fi
+      - uses: actions/checkout@v7
 
       - name: Bump version in project
-        if: steps.version.outputs.has_version == 'true'
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          BUILD_NUMBER=${{ github.run_number }}
+          # Includes the attempt, because App Store Connect rejects a build
+          # number it has already seen when a run is retried.
+          BUILD_NUMBER="${{ github.run_number }}.${{ github.run_attempt }}"
 
           sed -i '' "s/MARKETING_VERSION = .*;/MARKETING_VERSION = $VERSION;/" "$PROJECT/project.pbxproj"
           sed -i '' "s/CURRENT_PROJECT_VERSION = .*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/" "$PROJECT/project.pbxproj"
@@ -65,7 +79,6 @@ jobs:
           echo "Set version to $VERSION ($BUILD_NUMBER)"
 
       - name: Install Apple certificate and provisioning profile
-        if: steps.version.outputs.has_version == 'true'
         env:
           DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.DISTRIBUTION_CERTIFICATE_BASE64 }}
           DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.DISTRIBUTION_CERTIFICATE_PASSWORD }}
@@ -100,7 +113,6 @@ jobs:
           cp "$PROFILE_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"$PROFILE_UUID".mobileprovision
 
       - name: Create export options plist
-        if: steps.version.outputs.has_version == 'true'
         run: |
           mkdir -p build
           plutil -create xml1 "$EXPORT_OPTIONS_PATH"
@@ -114,7 +126,6 @@ jobs:
             -string "${{ secrets.TEAM_ID }}" "$EXPORT_OPTIONS_PATH"
 
       - name: Build archive
-        if: steps.version.outputs.has_version == 'true'
         run: |
           xcodebuild archive \
             -project "$PROJECT" \
@@ -127,11 +138,9 @@ jobs:
             CODE_SIGN_IDENTITY="${{ secrets.CODE_SIGN_IDENTITY }}" \
             PROVISIONING_PROFILE_SPECIFIER="${{ secrets.PROVISIONING_PROFILE_NAME }}" \
             DEVELOPMENT_TEAM="${{ secrets.TEAM_ID }}" \
-            DEBUG_INFORMATION_FORMAT=dwarf \
             COMPILER_INDEX_STORE_ENABLE=NO
 
       - name: Export and upload to TestFlight
-        if: steps.version.outputs.has_version == 'true'
         env:
           APP_STORE_CONNECT_API_KEY: ${{ secrets.ASC_API_KEY }}
         run: |
@@ -146,15 +155,14 @@ jobs:
             -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
 
       - name: Create GitHub Release
-        if: steps.version.outputs.has_version == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          NOTES: ${{ needs.version.outputs.notes }}
         run: |
           gh release create "v$VERSION" \
             --target "$GITHUB_SHA" \
             --title "v$VERSION" \
-            --notes-file "$RUNNER_TEMP/release-notes.md"
+            --notes "$NOTES"
 
       - name: Clean up keychain
         if: always()

@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Keep the actions used in .github/workflows up to date, in one weekly PR
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'America/New_York'
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+    # `ci` commits don't trigger a new app version
+    commit-message:
+      prefix: 'ci'

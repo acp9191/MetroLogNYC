@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import CoreLocation
 import OSLog
 
 private let logger = Logger(subsystem: "com.averypeterson.MetroLogNYC", category: "StationData")
@@ -8,49 +9,129 @@ private let logger = Logger(subsystem: "com.averypeterson.MetroLogNYC", category
 /// Data sourced from MTA GTFS feeds
 struct StationData {
 
-    /// Seeds the database with all NYC subway stations and complexes if empty
+    /// Brings the database in line with the bundled data: fills it on first launch, and
+    /// applies station corrections on later ones without losing any visits.
     @MainActor
-    static func seedIfNeeded(modelContext: ModelContext) {
-        let stationDescriptor = FetchDescriptor<Station>()
-        let existingStationCount = (try? modelContext.fetchCount(stationDescriptor)) ?? 0
+    static func sync(
+        modelContext: ModelContext,
+        stations bundledStations: [StationInfo] = allStations,
+        complexes bundledComplexes: [ComplexInfo] = allComplexes
+    ) {
+        do {
+            // If this fails, stop. Treating it as an empty database would add every station twice.
+            let storedStations = try modelContext.fetch(FetchDescriptor<Station>())
+            let storedComplexes = try modelContext.fetch(FetchDescriptor<StationComplex>())
 
-        guard existingStationCount == 0 else { return }
-
-        // Create complexes first
-        var complexesByName: [String: StationComplex] = [:]
-        for complexInfo in allComplexes {
-            let complex = StationComplex(
-                name: complexInfo.name,
-                borough: complexInfo.borough
-            )
-            modelContext.insert(complex)
-            complexesByName[complexInfo.name] = complex
-        }
-
-        // Create stations and link to complexes
-        for stationInfo in allStations {
-            let station = Station(
-                name: stationInfo.name,
-                lines: stationInfo.lines,
-                latitude: stationInfo.latitude,
-                longitude: stationInfo.longitude,
-                borough: stationInfo.borough
-            )
-
-            // Link station to complex if specified
-            if let complexName = stationInfo.complexName,
-               let complex = complexesByName[complexName] {
-                station.complex = complex
+            var complexesByName = Dictionary(storedComplexes.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+            for info in bundledComplexes {
+                if let complex = complexesByName[info.name] {
+                    if complex.borough != info.borough { complex.borough = info.borough }
+                } else {
+                    let complex = StationComplex(name: info.name, borough: info.borough)
+                    modelContext.insert(complex)
+                    complexesByName[info.name] = complex
+                }
             }
 
-            modelContext.insert(station)
+            let (matches, leftovers) = match(bundledStations, to: storedStations)
+            for (info, match) in zip(bundledStations, matches) {
+                let complex = info.complexName.flatMap { complexesByName[$0] }
+                if let match {
+                    update(match, from: info, complex: complex)
+                } else {
+                    let station = Station(
+                        name: info.name,
+                        lines: info.lines,
+                        latitude: info.latitude,
+                        longitude: info.longitude,
+                        borough: info.borough
+                    )
+                    station.complex = complex
+                    modelContext.insert(station)
+                }
+            }
+
+            // Drop stations that no longer exist, unless that would erase a visit.
+            var complexesInUse = Set(bundledComplexes.map(\.name))
+            for station in leftovers {
+                if station.isVisited {
+                    if let name = station.complex?.name { complexesInUse.insert(name) }
+                } else {
+                    modelContext.delete(station)
+                }
+            }
+            for complex in storedComplexes where !complexesInUse.contains(complex.name) {
+                modelContext.delete(complex)
+            }
+
+            if modelContext.hasChanges { try modelContext.save() }
+        } catch {
+            logger.error("Failed to sync station data: \(error.localizedDescription)")
+        }
+    }
+
+    /// Pairs each bundled station with the stored one it describes, if any. Stations have no
+    /// permanent identifier, so exact matches go first, then ones where only some details changed.
+    private static func match(
+        _ bundled: [StationInfo],
+        to stored: [Station]
+    ) -> (matches: [Station?], leftovers: [Station]) {
+        struct Key: Hashable {
+            let name: String
+            let lines: [String]
+            let latitude: Double
+            let longitude: Double
         }
 
-        do {
-            try modelContext.save()
-        } catch {
-            logger.error("Failed to seed station data: \(error.localizedDescription)")
+        var matches = [Station?](repeating: nil, count: bundled.count)
+        var exact = Dictionary(grouping: stored) {
+            Key(name: $0.name, lines: $0.lines, latitude: $0.latitude, longitude: $0.longitude)
         }
+        for (index, info) in bundled.enumerated() {
+            let key = Key(name: info.name, lines: info.lines.map(\.rawValue), latitude: info.latitude, longitude: info.longitude)
+            matches[index] = exact[key]?.popLast()
+        }
+        var leftovers = exact.values.flatMap { $0 }
+
+        // Each rule allows a different detail to have changed, from most to least certain.
+        let rules: [(sameName: Bool, sharedLine: Bool, within: CLLocationDistance)] = [
+            (true, true, 1000),  // Moved, or some of its lines changed
+            (true, false, 150),  // All of its lines changed
+            (false, true, 150),  // Renamed
+        ]
+        for rule in rules {
+            for (index, info) in bundled.enumerated() where matches[index] == nil {
+                let location = CLLocation(latitude: info.latitude, longitude: info.longitude)
+                let lines = Set(info.lines.map(\.rawValue))
+                let nearest = leftovers.indices
+                    .filter { candidate in
+                        (!rule.sameName || leftovers[candidate].name == info.name)
+                            && (!rule.sharedLine || !lines.isDisjoint(with: leftovers[candidate].lines))
+                    }
+                    .map { candidate in
+                        let station = leftovers[candidate]
+                        let distance = location.distance(from: CLLocation(latitude: station.latitude, longitude: station.longitude))
+                        return (index: candidate, distance: distance)
+                    }
+                    .filter { $0.distance <= rule.within }
+                    .min { $0.distance < $1.distance }
+                if let nearest {
+                    matches[index] = leftovers.remove(at: nearest.index)
+                }
+            }
+        }
+        return (matches, leftovers)
+    }
+
+    /// Writes only what differs, so a launch with nothing to change saves nothing.
+    private static func update(_ station: Station, from info: StationInfo, complex: StationComplex?) {
+        let lines = info.lines.map(\.rawValue)
+        if station.name != info.name { station.name = info.name }
+        if station.lines != lines { station.lines = lines }
+        if station.latitude != info.latitude { station.latitude = info.latitude }
+        if station.longitude != info.longitude { station.longitude = info.longitude }
+        if station.borough != info.borough { station.borough = info.borough }
+        if station.complex !== complex { station.complex = complex }
     }
 
     /// Station info for seeding
@@ -467,14 +548,14 @@ struct StationData {
         StationInfo(name: "Kosciuszko St", lines: [.j], latitude: 40.693115, longitude: -73.928814, borough: .brooklyn),
         StationInfo(name: "Halsey St", lines: [.j], latitude: 40.686210, longitude: -73.916559, borough: .brooklyn),
         StationInfo(name: "Chauncey St", lines: [.j, .z], latitude: 40.682893, longitude: -73.910456, borough: .brooklyn),
-        StationInfo(name: "Alabama Av", lines: [.j], latitude: 40.676992, longitude: -73.898654, borough: .brooklyn),
+        StationInfo(name: "Alabama Av", lines: [.j, .z], latitude: 40.676992, longitude: -73.898654, borough: .brooklyn),
         StationInfo(name: "Van Siclen Av", lines: [.j, .z], latitude: 40.678024, longitude: -73.891688, borough: .brooklyn),
         StationInfo(name: "Cleveland St", lines: [.j], latitude: 40.679947, longitude: -73.884639, borough: .brooklyn),
         StationInfo(name: "Norwood Av", lines: [.j, .z], latitude: 40.681311, longitude: -73.880039, borough: .brooklyn),
         StationInfo(name: "Crescent St", lines: [.j, .z], latitude: 40.683194, longitude: -73.873785, borough: .brooklyn),
         StationInfo(name: "Cypress Hills", lines: [.j], latitude: 40.689941, longitude: -73.872550, borough: .brooklyn),
         StationInfo(name: "75 St-Elderts Ln", lines: [.j, .z], latitude: 40.691324, longitude: -73.867351, borough: .queens),
-        StationInfo(name: "85 St-Forest Pkwy", lines: [.j, .z], latitude: 40.692435, longitude: -73.860017, borough: .queens),
+        StationInfo(name: "85 St-Forest Pkwy", lines: [.j], latitude: 40.692435, longitude: -73.860017, borough: .queens),
         StationInfo(name: "Woodhaven Blvd", lines: [.j, .z], latitude: 40.693879, longitude: -73.851576, borough: .queens),
         StationInfo(name: "104 St", lines: [.j, .z], latitude: 40.695178, longitude: -73.844521, borough: .queens),
         StationInfo(name: "111 St", lines: [.j], latitude: 40.697418, longitude: -73.836345, borough: .queens),

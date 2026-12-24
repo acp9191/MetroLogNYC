@@ -7,10 +7,15 @@ struct MetroLogNYCApp: App {
     let modelContainer: ModelContainer
     @State private var locationService = LocationService.shared
 
+    /// Unit tests launch the app as their host. Keep those runs away from the
+    /// real store and the location prompt.
+    private static let isRunningTests =
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
     init() {
         do {
             let schema = Schema([Station.self, StationComplex.self])
-            let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+            let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: Self.isRunningTests)
             modelContainer = try ModelContainer(for: schema, configurations: [modelConfiguration])
         } catch {
             fatalError("Failed to create ModelContainer: \(error)")
@@ -28,6 +33,7 @@ struct MetroLogNYCApp: App {
         WindowGroup {
             ContentView()
                 .onAppear {
+                    guard !Self.isRunningTests else { return }
                     locationService.setModelContext(modelContainer.mainContext)
                 }
                 .environment(locationService)

@@ -21,20 +21,23 @@ jobs:
   # and a job that isn't given one within 15 minutes is dropped.
   checks:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
+      # Runs as a Mac app (Mac Catalyst, enabled for Debug only) because starting
+      # an iPhone simulator took minutes and the tests take under a second.
       - name: Build and test
         run: |
           xcodebuild test \
             -project MetroLogNYC.xcodeproj \
             -scheme MetroLogNYC \
-            -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
-            -parallel-testing-enabled NO \
+            -destination 'platform=macOS,variant=Mac Catalyst' \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             -quiet \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            DEVELOPMENT_TEAM= \
             COMPILER_INDEX_STORE_ENABLE=NO
 
       - name: Upload test results
@@ -46,7 +49,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      # Tests build Debug for the simulator. Releases are optimized device builds,
+      # Tests build Debug for the Mac. Releases are optimized device builds,
       # so compile that too rather than find out on release day. Runs even if the
       # tests failed, so one push reports every problem.
       - name: Build for release (unsigned)

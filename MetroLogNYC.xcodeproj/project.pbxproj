@@ -27,7 +27,18 @@
 		A1000001232B5F0000000011 /* StationData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000011 /* StationData.swift */; };
 		A1000001232B5F0000000012 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000012 /* Assets.xcassets */; };
 		A1000001232B5F0000000014 /* StationComplex.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000014 /* StationComplex.swift */; };
+		B1000000232B5F0000000003 /* TransitDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000232B5F0000000001 /* TransitDataTests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B1000000232B5F0000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000008232B5F0000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1000005232B5F0000000001;
+			remoteInfo = MetroLogNYC;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		8536CC1C2F1EDE420036F944 /* StationDisplayItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDisplayItem.swift; sourceTree = "<group>"; };
@@ -52,10 +63,19 @@
 		A1000002232B5F0000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1000002232B5F0000000014 /* StationComplex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationComplex.swift; sourceTree = "<group>"; };
 		A1000002232B5F0000000099 /* MetroLogNYC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MetroLogNYC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000232B5F0000000001 /* TransitDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitDataTests.swift; sourceTree = "<group>"; };
+		B1000000232B5F0000000002 /* MetroLogNYCTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MetroLogNYCTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A1000003232B5F0000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1000000232B5F0000000005 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -86,6 +106,7 @@
 			children = (
 				A1000004232B5F0000000002 /* MetroLogNYC */,
 				A1000004232B5F0000000099 /* Products */,
+				B1000000232B5F0000000013 /* MetroLogNYCTests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -145,8 +166,17 @@
 			isa = PBXGroup;
 			children = (
 				A1000002232B5F0000000099 /* MetroLogNYC.app */,
+				B1000000232B5F0000000002 /* MetroLogNYCTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B1000000232B5F0000000013 /* MetroLogNYCTests */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000232B5F0000000001 /* TransitDataTests.swift */,
+			);
+			path = MetroLogNYCTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -169,6 +199,24 @@
 			productReference = A1000002232B5F0000000099 /* MetroLogNYC.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B1000000232B5F0000000007 /* MetroLogNYCTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1000000232B5F0000000012 /* Build configuration list for PBXNativeTarget "MetroLogNYCTests" */;
+			buildPhases = (
+				B1000000232B5F0000000004 /* Sources */,
+				B1000000232B5F0000000005 /* Frameworks */,
+				B1000000232B5F0000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B1000000232B5F0000000009 /* PBXTargetDependency */,
+			);
+			name = MetroLogNYCTests;
+			productName = MetroLogNYCTests;
+			productReference = B1000000232B5F0000000002 /* MetroLogNYCTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -181,6 +229,10 @@
 				TargetAttributes = {
 					A1000005232B5F0000000001 = {
 						CreatedOnToolsVersion = 15.0;
+					};
+					B1000000232B5F0000000007 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = A1000005232B5F0000000001;
 					};
 				};
 			};
@@ -198,6 +250,7 @@
 			projectRoot = "";
 			targets = (
 				A1000005232B5F0000000001 /* MetroLogNYC */,
+				B1000000232B5F0000000007 /* MetroLogNYCTests */,
 			);
 		};
 /* End PBXProject section */
@@ -209,6 +262,13 @@
 			files = (
 				8536CC332F1F08510036F944 /* subway_shapes.json in Resources */,
 				A1000001232B5F0000000012 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1000000232B5F0000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -240,7 +300,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1000000232B5F0000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1000000232B5F0000000003 /* TransitDataTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B1000000232B5F0000000009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1000005232B5F0000000001 /* MetroLogNYC */;
+			targetProxy = B1000000232B5F0000000008 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A1000009232B5F0000000001 /* Debug */ = {
@@ -430,6 +506,34 @@
 			};
 			name = Release;
 		};
+		B1000000232B5F0000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.averypeterson.MetroLogNYCTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MetroLogNYC.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MetroLogNYC";
+			};
+			name = Debug;
+		};
+		B1000000232B5F0000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.averypeterson.MetroLogNYCTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MetroLogNYC.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MetroLogNYC";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -447,6 +551,15 @@
 			buildConfigurations = (
 				A1000009232B5F0000000001 /* Debug */,
 				A1000009232B5F0000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1000000232B5F0000000012 /* Build configuration list for PBXNativeTarget "MetroLogNYCTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1000000232B5F0000000010 /* Debug */,
+				B1000000232B5F0000000011 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

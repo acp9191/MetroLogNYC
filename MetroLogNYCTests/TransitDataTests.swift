@@ -7,34 +7,11 @@ import Testing
 /// toward the line's total but never appears on the line's page.
 struct TransitDataTests {
 
-    /// Stations that serve a line but are missing from its route today.
-    /// Compared exactly, so fixing one means deleting it here too.
-    private static let knownMissingFromRoute: [String: Set<String>] = [
-        "B": ["West 4 St-Washington Sq"],
-        "C": ["Broadway Junction"],
-        "D": ["West 4 St-Washington Sq"],
-        "E": ["Briarwood"],
-        "F": ["Court Sq-23 St", "Lexington Av/53 St", "5 Av/53 St"],
-        "M": ["West 4 St-Washington Sq", "Lexington Av/63 St", "21 St-Queensbridge", "Roosevelt Island"],
-        "Z": ["Gates Av", "85 St-Forest Pkwy", "104 St"],
-    ]
-
     @Test(arguments: SubwayLine.displayOrder)
-    func everyStationOnALineIsInItsRoute(line: String) throws {
+    func routeListsExactlyTheStationsOnTheLine(line: String) throws {
         let subwayLine = try #require(SubwayLine.from(line))
-        var remaining = LineRouteData.route(for: line).allStations
-        var missing: Set<String> = []
-
-        // Consume each match, so a name used twice on a line must be in the route twice.
-        for station in StationData.allStations where station.lines.contains(subwayLine) {
-            if let index = remaining.firstIndex(of: station.name) {
-                remaining.remove(at: index)
-            } else {
-                missing.insert(station.name)
-            }
-        }
-
-        #expect(missing == Self.knownMissingFromRoute[line] ?? [])
+        let served = StationData.allStations.filter { $0.lines.contains(subwayLine) }.map(\.name)
+        #expect(LineRouteData.route(for: line).allStations.sorted() == served.sorted())
     }
 
     @Test(arguments: SubwayLine.displayOrder)
@@ -70,7 +47,7 @@ struct TransitDataTests {
 }
 
 @MainActor
-struct SeedingTests {
+struct StoredDataTests {
 
     @Test func seedingIsCompleteAndOnlyHappensOnce() throws {
         let container = try ModelContainer(
@@ -79,8 +56,8 @@ struct SeedingTests {
         )
         let context = container.mainContext
 
-        StationData.seedIfNeeded(modelContext: context)
-        StationData.seedIfNeeded(modelContext: context)
+        StationData.sync(modelContext: context)
+        StationData.sync(modelContext: context)
 
         let stations = try context.fetch(FetchDescriptor<Station>())
         let complexes = try context.fetch(FetchDescriptor<StationComplex>())
@@ -100,7 +77,7 @@ struct SeedingTests {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
-        StationData.seedIfNeeded(modelContext: context)
+        StationData.sync(modelContext: context)
 
         let complexes = try context.fetch(FetchDescriptor<StationComplex>())
         let item = StationDisplayItem(complex: try #require(complexes.first { $0.stations.count > 1 }))
@@ -116,5 +93,48 @@ struct SeedingTests {
         item.toggleVisited()
         #expect(item.visitedCount == 0)
         #expect(item.lastVisitedDate == nil)
+    }
+
+    @Test func correctionsReachExistingUsersWithoutLosingVisits() throws {
+        typealias Info = StationData.StationInfo
+        let container = try ModelContainer(
+            for: Station.self, StationComplex.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+
+        func info(_ name: String, _ lines: [SubwayLine], _ latitude: Double, complex: String? = nil) -> Info {
+            Info(name: name, lines: lines, latitude: latitude, longitude: -73.95, borough: .queens, complexName: complex)
+        }
+        let old = [
+            info("Relined", [.f], 40.70),
+            info("Moved", [.a], 40.71),
+            info("Old Name", [.g], 40.72),
+            info("Joins Complex", [.l], 40.73, complex: "Old Complex"),
+            info("Closed, visited", [.b], 40.74),
+            info("Closed, unvisited", [.b], 40.75),
+        ]
+        StationData.sync(modelContext: context, stations: old, complexes: [.init(name: "Old Complex", borough: .queens)])
+        for station in try context.fetch(FetchDescriptor<Station>()) where station.name != "Closed, unvisited" {
+            station.toggleVisited()
+        }
+
+        let new = [
+            info("Relined", [.m], 40.70),
+            info("Moved", [.a, .c], 40.715),
+            info("New Name", [.g], 40.7201),
+            info("Joins Complex", [.l], 40.73, complex: "New Complex"),
+            info("Opened", [.q], 40.80),
+        ]
+        StationData.sync(modelContext: context, stations: new, complexes: [.init(name: "New Complex", borough: .queens)])
+
+        let stations = try context.fetch(FetchDescriptor<Station>())
+        let visited = Set(stations.filter { $0.isVisited && $0.visitedDate != nil }.map(\.name))
+        #expect(visited == ["Relined", "Moved", "New Name", "Joins Complex", "Closed, visited"])
+        #expect(Set(stations.filter { !$0.isVisited }.map(\.name)) == ["Opened"])
+        #expect(stations.first { $0.name == "Relined" }?.lines == ["M"])
+        #expect(stations.first { $0.name == "Moved" }?.latitude == 40.715)
+        #expect(stations.first { $0.name == "Joins Complex" }?.complex?.name == "New Complex")
+        #expect(try context.fetch(FetchDescriptor<StationComplex>()).map(\.name) == ["New Complex"])
     }
 }

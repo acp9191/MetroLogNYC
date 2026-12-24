@@ -45,12 +45,16 @@ final class LocationService: NSObject {
     /// Currently suggested station ID (for hysteresis - don't re-suggest while still in radius)
     @ObservationIgnored private var currentSuggestionId: UUID?
 
+    /// Every stop with its location, kept so location updates don't reload the database.
+    /// The stations inside are live, so visits made elsewhere still show up here.
+    @ObservationIgnored private var stops: [(item: StationDisplayItem, location: CLLocation)] = []
+
     // MARK: - Initialization
 
     private override init() {
         super.init()
         locationManager.delegate = self
-        locationManager.desiredAccuracy = kCLLocationAccuracyBest
+        locationManager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters // Plenty for a 75 m radius
         locationManager.distanceFilter = 10 // Update every 10 meters
         authorizationStatus = locationManager.authorizationStatus
     }
@@ -67,6 +71,11 @@ final class LocationService: NSObject {
         } else if authorizationStatus == .authorizedWhenInUse || authorizationStatus == .authorizedAlways {
             isLocationEnabled = true
         }
+    }
+
+    /// Call after stations are added, changed or removed
+    func stationsDidChange() {
+        stops = []
     }
 
     /// Request location authorization
@@ -132,23 +141,20 @@ final class LocationService: NSObject {
         currentSuggestionId = nil
     }
 
-    private func checkForNearbyStations(at location: CLLocation) {
-        guard let modelContext = modelContext else { return }
-
-        // Fetch all stations and complexes
-        let stationDescriptor = FetchDescriptor<Station>()
-        let complexDescriptor = FetchDescriptor<StationComplex>()
-
-        guard let stations = try? modelContext.fetch(stationDescriptor),
-              let complexes = try? modelContext.fetch(complexDescriptor) else {
+    private func loadStops() {
+        guard let modelContext,
+              let stations = try? modelContext.fetch(FetchDescriptor<Station>()),
+              let complexes = try? modelContext.fetch(FetchDescriptor<StationComplex>()) else {
             return
         }
+        stops = StationDisplayItem.createDisplayItems(stations: stations, complexes: complexes).map { item in
+            let center = item.centerCoordinate
+            return (item, CLLocation(latitude: center.latitude, longitude: center.longitude))
+        }
+    }
 
-        // Create display items
-        let displayItems = StationDisplayItem.createDisplayItems(stations: stations, complexes: complexes)
-
-        // Filter to unvisited items only
-        let unvisitedItems = displayItems.filter { !$0.isVisited }
+    private func checkForNearbyStations(at location: CLLocation) {
+        if stops.isEmpty { loadStops() }
 
         // Find the nearest unvisited station within radius
         var nearestItem: StationDisplayItem?
@@ -157,20 +163,16 @@ final class LocationService: NSObject {
         let now = Date()
         // Prune cooldowns that have already expired to keep the dict small
         dismissedStationTimes = dismissedStationTimes.filter { now.timeIntervalSince($0.value) < suggestionCooldown }
-        for item in unvisitedItems {
+        for (item, itemLocation) in stops {
             // Skip if dismissed within cooldown period
             if let dismissedTime = dismissedStationTimes[item.id],
                now.timeIntervalSince(dismissedTime) < suggestionCooldown {
                 continue
             }
 
-            let itemLocation = CLLocation(
-                latitude: item.centerCoordinate.latitude,
-                longitude: item.centerCoordinate.longitude
-            )
             let distance = location.distance(from: itemLocation)
 
-            if distance <= proximityRadius && distance < nearestDistance {
+            if distance <= proximityRadius && distance < nearestDistance && !item.isVisited {
                 nearestDistance = distance
                 nearestItem = item
             }

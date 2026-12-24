@@ -17,9 +17,11 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 
 jobs:
-  test:
+  # One job rather than two in parallel: GitHub's macOS runners can be scarce,
+  # and a job that isn't given one within 15 minutes is dropped.
+  checks:
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -44,15 +46,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Tests build Debug for the simulator. Releases are optimized device builds,
-  # so compile that too rather than find out on release day.
-  release-build:
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
+      # Tests build Debug for the simulator. Releases are optimized device builds,
+      # so compile that too rather than find out on release day. Runs even if the
+      # tests failed, so one push reports every problem.
       - name: Build for release (unsigned)
+        if: '!cancelled()'
         run: |
           xcodebuild build \
             -project MetroLogNYC.xcodeproj \

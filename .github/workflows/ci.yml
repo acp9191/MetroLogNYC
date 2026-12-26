@@ -14,7 +14,7 @@ permissions:
 env:
   # Pinned, so Xcode changes when this line does and not when GitHub moves the
   # runner's default.
-  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
   # Leave out the runner's separate Metal toolchain. The app has no Metal code,
   # and the linker warns that the toolchain has no Mac Catalyst libraries.
   TOOLCHAINS: com.apple.dt.toolchain.XcodeDefault
@@ -27,7 +27,7 @@ jobs:
   # One job rather than two in parallel: GitHub's macOS runners can be scarce,
   # and a job that isn't given one within 15 minutes is dropped.
   checks:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

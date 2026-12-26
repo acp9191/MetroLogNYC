@@ -1,3 +1,5 @@
+import Foundation
+import Observation
 import SwiftData
 import Testing
 @testable import MetroLogNYC
@@ -100,6 +102,7 @@ struct StoredDataTests {
         item.toggleVisited()
         #expect(item.visitedCount == 0)
         #expect(item.lastVisitedDate == nil)
+        #expect(try context.fetchCount(FetchDescriptor<Visit>()) == 0, "Undoing a visit should delete it")
     }
 
     /// `hasIDs` is false for stations saved by version 1.2, which are matched on their details.
@@ -179,5 +182,28 @@ struct LineSectionTests {
 
         #expect(shown.map(\.stopID) == route)
         #expect(Set(shown.map(\.id)) == Set(served.map(\.id)))
+    }
+}
+
+@MainActor
+struct VisitTests {
+
+    @Test func aStationKeepsEveryVisitAndShowsTheLatest() {
+        let station = Station(name: "Stop", lines: [.a], latitude: 40.7, longitude: -73.9, borough: .manhattan)
+        #expect(!station.isVisited)
+
+        let first = Date(timeIntervalSince1970: 1_000), second = Date(timeIntervalSince1970: 2_000)
+        station.visits = [Visit(date: second), Visit(date: first)]
+        #expect(station.isVisited)
+        #expect(station.visitedDate == second)
+    }
+
+    /// Screens read `isVisited`, so they only refresh if changing `visits` is noticed through it.
+    @Test func markingAVisitTellsTheScreensToUpdate() async {
+        let station = Station(name: "Stop", lines: [.a], latitude: 40.7, longitude: -73.9, borough: .manhattan)
+        await confirmation { updated in
+            withObservationTracking { _ = station.isVisited } onChange: { updated() }
+            station.toggleVisited()
+        }
     }
 }

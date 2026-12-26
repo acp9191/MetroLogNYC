@@ -20,6 +20,7 @@ struct StationData {
         do {
             // If this fails, stop. Treating it as an empty database would add every station twice.
             let storedStations = try modelContext.fetch(FetchDescriptor<Station>())
+            storedStations.forEach { $0.moveLegacyVisit() }
             let storedComplexes = try modelContext.fetch(FetchDescriptor<StationComplex>())
 
             var complexesByName = Dictionary(storedComplexes.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })

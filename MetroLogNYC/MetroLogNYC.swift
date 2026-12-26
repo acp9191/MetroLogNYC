@@ -14,7 +14,7 @@ struct MetroLogNYCApp: App {
 
     init() {
         do {
-            let schema = Schema([Station.self, StationComplex.self])
+            let schema = Schema([Station.self, StationComplex.self, Visit.self])
             let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: Self.isRunningTests)
             modelContainer = try ModelContainer(for: schema, configurations: [modelConfiguration])
         } catch {

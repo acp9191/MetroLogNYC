@@ -32,11 +32,19 @@ final class Station {
         set { boroughRawValue = newValue.rawValue }
     }
 
-    /// Whether the user has visited this station
-    var isVisited: Bool
+    /// The user's visits, kept apart from the station's own details
+    @Relationship(deleteRule: .nullify, inverse: \Visit.station)
+    var visits: [Visit] = []
 
-    /// Date when the station was marked as visited
-    var visitedDate: Date?
+    /// Where version 1.2 kept the visit. Only read by `moveLegacyVisit()`.
+    @Attribute(originalName: "isVisited") private var legacyIsVisited: Bool = false
+    @Attribute(originalName: "visitedDate") private var legacyVisitedDate: Date?
+
+    /// Whether the user has visited this station
+    var isVisited: Bool { !visits.isEmpty }
+
+    /// Date of the most recent visit
+    var visitedDate: Date? { visits.map(\.date).max() }
 
     /// Optional station complex this station belongs to
     var complex: StationComplex?
@@ -59,8 +67,9 @@ final class Station {
         self.latitude = latitude
         self.longitude = longitude
         self.boroughRawValue = borough.rawValue
-        self.isVisited = isVisited
-        self.visitedDate = visitedDate
+        if isVisited {
+            visits = [Visit(date: visitedDate ?? .now)]
+        }
     }
 
     /// CLLocationCoordinate2D for MapKit
@@ -70,8 +79,34 @@ final class Station {
 
     /// Toggle visited status
     func toggleVisited() {
-        isVisited.toggle()
-        visitedDate = isVisited ? Date() : nil
+        if isVisited {
+            let removed = visits
+            visits = []
+            removed.forEach { modelContext?.delete($0) }
+        } else {
+            visits.append(Visit(date: .now))
+        }
+    }
+
+    /// Turns a visit saved by version 1.2 into a `Visit`. Does nothing once that's done.
+    func moveLegacyVisit() {
+        guard legacyIsVisited else { return }
+        if visits.isEmpty {
+            visits.append(Visit(date: legacyVisitedDate ?? .now))
+        }
+        legacyIsVisited = false
+        legacyVisitedDate = nil
+    }
+}
+
+/// One visit to a station
+@Model
+final class Visit {
+    var date: Date
+    var station: Station?
+
+    init(date: Date) {
+        self.date = date
     }
 }
 

@@ -1,0 +1,57 @@
+name: Unreleased changes
+
+# Keeps one issue listing fixes and features that are merged but not shipped.
+on:
+  schedule:
+    - cron: '0 14 * * 1' # Mondays, 9 or 10 am in New York
+  workflow_dispatch:
+  # Closes the issue once a release ships
+  workflow_run:
+    workflows: ['Release to TestFlight']
+    types: [completed]
+
+concurrency:
+  group: unreleased
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  update-issue:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Changes waiting to be released
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Update the issue
+        run: |
+          VERSION=$(scripts/next-release.sh "$RUNNER_TEMP/notes.md")
+          ISSUE=$(gh issue list --state open --app github-actions --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+
+          if [ -z "$VERSION" ]; then
+            if [ -n "$ISSUE" ]; then
+              gh issue close "$ISSUE" --comment "Everything has been released."
+            fi
+            exit 0
+          fi
+
+          {
+            echo "The next release would be **v$VERSION**. To ship it, run \`gh workflow run release.yml\`."
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+          } > "$RUNNER_TEMP/body.md"
+
+          if [ -n "$ISSUE" ]; then
+            gh issue edit "$ISSUE" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi

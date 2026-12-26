@@ -1,0 +1,46 @@
+name: Website
+
+# Publishes README.md and PRIVACY.md to https://acp9191.github.io/MetroLogNYC/.
+# Replaces GitHub's built-in Pages job, whose outdated actions can't be updated.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'README.md'
+      - 'PRIVACY.md'
+      - 'LICENSE'
+      - '.github/workflows/pages.yml'
+  # Pull requests build the site but don't publish it
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/jekyll-build-pages@v1
+      - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -6,7 +6,6 @@ struct LineRouteData {
 
     /// Position of branch relative to main line
     enum BranchPosition {
-        case top    // Branch appears before main line (e.g., northern branch)
         case bottom // Branch appears after main line (e.g., southern branch)
     }
 
@@ -23,11 +22,6 @@ struct LineRouteData {
     struct Route {
         let mainLine: [String]
         let branches: [Branch]
-
-        /// Branches that appear before the main line (merge into main line)
-        var topBranches: [Branch] {
-            branches.filter { $0.position == .top }
-        }
 
         /// Branches that appear after the main line (split from main line)
         var bottomBranches: [Branch] {

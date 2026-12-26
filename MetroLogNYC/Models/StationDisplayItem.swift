@@ -110,13 +110,6 @@ struct StationDisplayItem: Identifiable, Hashable {
         }
     }
 
-    /// Mark all stations as unvisited
-    func markUnvisited() {
-        for station in stations where station.isVisited {
-            station.toggleVisited()
-        }
-    }
-
     // MARK: - Hashable
 
     static func == (lhs: StationDisplayItem, rhs: StationDisplayItem) -> Bool {

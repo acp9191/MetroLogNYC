@@ -3,7 +3,6 @@ import SwiftData
 
 /// Main list view displaying subway stations grouped by complex
 struct StationListView: View {
-    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Station.name) private var stations: [Station]
     @Query(sort: \StationComplex.name) private var complexes: [StationComplex]
 
@@ -13,7 +12,6 @@ struct StationListView: View {
     @State private var visitedFilter: StationFilter = .all
     @State private var sortOption: StationSort = .name
     @State private var selectedItem: StationDisplayItem?
-    @State private var showingFilters = false
 
     /// Apply the active search / borough / line / visited filters and sort.
     /// Single-pass filter combining all active predicates, followed by a sort.
@@ -71,7 +69,6 @@ struct StationListView: View {
                 if selectedBorough != nil || visitedFilter != .all {
                     FilterChipsView(
                         selectedBorough: $selectedBorough,
-                        selectedLine: .constant(nil),
                         visitedFilter: $visitedFilter
                     )
                 }
@@ -198,7 +195,6 @@ struct ProgressHeader: View {
 // MARK: - Filter Chips View
 struct FilterChipsView: View {
     @Binding var selectedBorough: Borough?
-    @Binding var selectedLine: String?
     @Binding var visitedFilter: StationFilter
 
     var body: some View {
@@ -207,12 +203,6 @@ struct FilterChipsView: View {
                 if let borough = selectedBorough {
                     FilterChip(text: borough.rawValue) {
                         selectedBorough = nil
-                    }
-                }
-
-                if let line = selectedLine {
-                    FilterChip(text: "Line \(line)") {
-                        selectedLine = nil
                     }
                 }
 

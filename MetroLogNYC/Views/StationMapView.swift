@@ -4,7 +4,6 @@ import MapKit
 
 /// Map view showing all subway stations with line colors
 struct StationMapView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(LocationService.self) private var locationService
     @Query private var stations: [Station]
 

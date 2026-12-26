@@ -49,7 +49,7 @@ jobs:
   build-and-release:
     needs: version
     if: needs.version.outputs.version != ''
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: release
     timeout-minutes: 20
     permissions:
@@ -57,7 +57,7 @@ jobs:
 
     env:
       # Pinned, so Xcode changes when this line does. Keep in step with ci.yml.
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       VERSION: ${{ needs.version.outputs.version }}
       SCHEME: MetroLogNYC
       PROJECT: MetroLogNYC.xcodeproj

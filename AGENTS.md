@@ -9,6 +9,7 @@ SwiftUI and SwiftData, iOS 17+, no third-party dependencies.
 scripts/test.sh             # Build and run the tests (under a minute)
 scripts/test.sh --release   # Compile the optimized iPhone build
 scripts/next-release.sh     # Print the next version, or nothing if none is due
+scripts/check-mta.py        # Compare the stations with the MTA's current timetable
 ```
 
 Pull requests must pass both `test.sh` commands. Tests run as a Mac app (Mac
@@ -43,6 +44,9 @@ The visits on someone's phone are the only copy, so treat stored data with care.
 - Only make model changes SwiftData can migrate by itself, such as adding an
   optional property. There is no migration plan, and the app crashes at launch
   if the database can't be opened.
+- `UpgradeTests` opens a real database from 1.2.6 and checks that every visit
+  survives. Never edit or regenerate its fixture. When a release ships a changed
+  model, add a fixture from that version too.
 - Change visits through `StationDisplayItem`, which saves right away.
 - Test runs keep their data in memory. Leave that check in `MetroLogNYCApp`:
   on a Mac the real path is shared with other apps.
@@ -58,8 +62,10 @@ The visits on someone's phone are the only copy, so treat stored data with care.
 - `Services/LocationService.swift`: suggests nearby stops
 - `Views/`: screens read the database directly with `@Query`; there are no view models
 
-Lines follow the MTA's weekday daytime service. The F and M swap tunnels between
-Queens and Manhattan at other times.
+Lines follow the MTA's weekday daytime service, except that the N and Q also list
+the local stops they make at other times. The F and M swap tunnels between Queens
+and Manhattan at other times. A monthly workflow compares the stations with the
+MTA's timetable and opens an issue if they differ.
 
 `README.md` and `PRIVACY.md` are published as a website, and the App Store
 listing depends on the privacy page. Keep both files where they are.

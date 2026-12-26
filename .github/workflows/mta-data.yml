@@ -1,0 +1,65 @@
+name: MTA data
+
+# Compares the app's stations with the MTA's timetable, and keeps one issue open
+# for as long as they differ.
+on:
+  schedule:
+    - cron: '0 14 1 * *' # The 1st of each month, 9 or 10 am in New York
+  workflow_dispatch:
+  # Only shows the result in the run's summary
+  pull_request:
+    paths:
+      - 'MetroLogNYC/Data/StationData.swift'
+      - 'scripts/check-mta.py'
+      - '.github/workflows/mta-data.yml'
+
+concurrency:
+  group: mta-data-${{ github.ref }}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  compare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Station data differs from the MTA's timetable
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare
+        run: |
+          scripts/check-mta.py > "$RUNNER_TEMP/differences.md"
+          if [ -s "$RUNNER_TEMP/differences.md" ]; then
+            cat "$RUNNER_TEMP/differences.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The app matches the MTA's timetable." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Update the issue
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          ISSUE=$(gh issue list --state open --app github-actions --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+
+          if [ ! -s "$RUNNER_TEMP/differences.md" ]; then
+            if [ -n "$ISSUE" ]; then
+              gh issue close "$ISSUE" --comment "The app matches the MTA's timetable again."
+            fi
+            exit 0
+          fi
+
+          {
+            echo "These could be permanent changes, or temporary ones for construction. To fix one, edit \`StationData.swift\` and the matching route in \`LineRouteData.swift\`."
+            echo
+            cat "$RUNNER_TEMP/differences.md"
+          } > "$RUNNER_TEMP/body.md"
+
+          if [ -n "$ISSUE" ]; then
+            gh issue edit "$ISSUE" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi

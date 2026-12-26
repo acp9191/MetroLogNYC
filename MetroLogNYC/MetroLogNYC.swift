@@ -16,10 +16,11 @@ struct MetroLogNYCApp: App {
             fatalError("Failed to create ModelContainer: \(error)")
         }
 
-        // Preload subway shapes and seed station data in background at startup
+        // Preload subway shapes and sync station data in background at startup
         let context = modelContainer.mainContext
         Task { @MainActor in
-            StationData.seedIfNeeded(modelContext: context)
+            StationData.sync(modelContext: context)
+            LocationService.shared.stationsDidChange()
             SubwayShapeService.shared.preload()
         }
     }

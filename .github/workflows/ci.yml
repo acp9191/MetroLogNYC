@@ -15,6 +15,13 @@ env:
   # Pinned, so Xcode changes when this line does and not when GitHub moves the
   # runner's default.
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  # Leave out the runner's separate Metal toolchain. The app has no Metal code,
+  # and the linker warns that the toolchain has no Mac Catalyst libraries.
+  TOOLCHAINS: com.apple.dt.toolchain.XcodeDefault
+  # Same as `git config init.defaultBranch main`; stops a hint during checkout.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 jobs:
   # One job rather than two in parallel: GitHub's macOS runners can be scarce,
@@ -32,7 +39,7 @@ jobs:
           xcodebuild test \
             -project MetroLogNYC.xcodeproj \
             -scheme MetroLogNYC \
-            -destination 'platform=macOS,variant=Mac Catalyst' \
+            -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64' \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             -quiet \
             CODE_SIGN_STYLE=Manual \

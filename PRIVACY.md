@@ -2,7 +2,7 @@
 
 **MetroLog NYC**
 
-*Last updated: January 2025*
+*Last updated: December 2026*
 
 ## Overview
 
@@ -16,13 +16,15 @@ All data is stored **locally on your device only**:
 
 No data is transmitted to external servers. No account or sign-up is required.
 
+You can save a backup of your visited stations as a file. The app only writes it to the place you choose, and never sends it to us.
+
 ## Location Data
 
-The app may request access to your location to show your position on the map. This location data:
+The app may request access to your location to show your position on the map and suggest nearby stations. This location data:
 - Is used only while the app is open
 - Is never stored or recorded
 - Is never transmitted to any server
-- Can be disabled in your device Settings
+- Can be disabled in your device Settings, and nearby suggestions can be turned off in the app's Preferences
 
 ## Analytics & Tracking
 

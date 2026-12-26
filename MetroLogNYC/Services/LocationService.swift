@@ -25,7 +25,18 @@ final class LocationService: NSObject {
         }
     }
 
+    /// Whether to suggest nearby stops. Kept between launches. When off, location is only
+    /// used if it's turned on from the map.
+    var suggestsNearbyStops = UserDefaults.standard.object(forKey: LocationService.suggestionsKey) as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(suggestsNearbyStops, forKey: Self.suggestionsKey)
+            isLocationEnabled = suggestsNearbyStops
+        }
+    }
+
     // MARK: - Private Properties
+
+    @ObservationIgnored private static let suggestionsKey = "suggestsNearbyStops"
 
     @ObservationIgnored private let locationManager = CLLocationManager()
     @ObservationIgnored private var modelContext: ModelContext?
@@ -63,6 +74,7 @@ final class LocationService: NSObject {
         self.modelContext = context
 
         // Automatically start location tracking
+        guard suggestsNearbyStops else { return }
         if authorizationStatus == .notDetermined {
             requestAuthorization()
         } else if authorizationStatus == .authorizedWhenInUse || authorizationStatus == .authorizedAlways {
@@ -146,6 +158,7 @@ final class LocationService: NSObject {
     }
 
     private func checkForNearbyStations(at location: CLLocation) {
+        guard suggestsNearbyStops else { return }
         if stops.isEmpty { loadStops() }
 
         // Find the nearest unvisited station within radius
@@ -206,10 +219,10 @@ extension LocationService: CLLocationManagerDelegate {
             switch status {
             case .authorizedWhenInUse, .authorizedAlways:
                 // Automatically enable location when authorized
-                if !isLocationEnabled {
-                    isLocationEnabled = true
-                } else {
+                if isLocationEnabled {
                     locationManager.startUpdatingLocation()
+                } else if suggestsNearbyStops {
+                    isLocationEnabled = true
                 }
             case .denied, .restricted:
                 isLocationEnabled = false

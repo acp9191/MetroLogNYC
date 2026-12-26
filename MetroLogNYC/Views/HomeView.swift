@@ -5,6 +5,7 @@ import SwiftData
 struct HomeView: View {
     @Query private var stations: [Station]
     @Query private var complexes: [StationComplex]
+    @State private var showingPreferences = false
 
     /// Visited/total tallies computed in a single pass over the display items.
     /// Avoids rebuilding the display-item list (and re-scanning it) once per card.
@@ -92,6 +93,16 @@ struct HomeView: View {
             .navigationTitle("MetroLog NYC")
             .navigationBarTitleDisplayMode(.large)
             .background(Color(.systemGroupedBackground))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Preferences", systemImage: "gearshape") {
+                        showingPreferences = true
+                    }
+                }
+            }
+            .sheet(isPresented: $showingPreferences) {
+                PreferencesView()
+            }
         }
     }
 }

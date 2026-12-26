@@ -48,7 +48,9 @@ The visits on someone's phone are the only copy, so treat stored data with care.
 - `UpgradeTests` opens a real database from 1.2.6 and checks that every visit
   survives. Never edit or regenerate its fixture. When a release ships a changed
   model, add a fixture from that version too.
-- Change visits through `StationDisplayItem`, which saves right away.
+- Change visits through `StationDisplayItem`, which saves right away. The one
+  exception is `VisitBackup.restore`, which only ever adds visits.
+- People keep backup files for years, so `VisitBackup` must keep reading old ones.
 - Test runs keep their data in memory. Leave that check in `MetroLogNYCApp`:
   on a Mac the real path is shared with other apps.
 
@@ -60,6 +62,7 @@ The visits on someone's phone are the only copy, so treat stored data with care.
 - `Data/SubwayShapeData.swift`: loads the map lines from `Resources/subway_shapes.json`
 - `Models/StationDisplayItem.swift`: one "stop" on screen, either a single
   station or a whole complex. Screens count and list these, not `Station`s.
+- `Models/VisitBackup.swift`: the file people save their visits to
 - `Services/LocationService.swift`: suggests nearby stops
 - `Views/`: screens read the database directly with `@Query`; there are no view models
 

@@ -82,6 +82,9 @@ struct StationListView: View {
                         .onTapGesture {
                             selectedItem = item
                         }
+                        .accessibilityAction {
+                            selectedItem = item
+                        }
                         .swipeActions(edge: .leading) {
                             Button {
                                 item.toggleVisited()
@@ -154,6 +157,7 @@ struct StationListView: View {
                         }
                     } label: {
                         Image(systemName: "line.3.horizontal.decrease.circle")
+                            .accessibilityLabel("Sort and filter")
                     }
                 }
             }
@@ -189,6 +193,9 @@ struct ProgressHeader: View {
         .padding(.horizontal)
         .padding(.vertical, 10)
         .background(Color(.secondarySystemBackground))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Overall progress")
+        .accessibilityValue("\(visitedCount) of \(totalCount) stops visited, \(progressPercent)%")
     }
 }
 
@@ -233,6 +240,7 @@ struct FilterChip: View {
                 Image(systemName: "xmark.circle.fill")
                     .font(.caption)
             }
+            .accessibilityLabel("Remove \(text) filter")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -262,6 +270,8 @@ struct LineFilterBar: View {
                         .background(selectedLine == nil ? Color.blue : Color(.tertiarySystemBackground))
                         .clipShape(Capsule())
                 }
+                .accessibilityLabel("All lines")
+                .accessibilityAddTraits(selectedLine == nil ? .isSelected : [])
 
                 ForEach(allLines, id: \.self) { line in
                     Button {
@@ -270,6 +280,7 @@ struct LineFilterBar: View {
                         LineBadge(line: line, size: 28)
                             .opacity(selectedLine == nil || selectedLine == line ? 1.0 : 0.4)
                     }
+                    .accessibilityAddTraits(selectedLine == line ? .isSelected : [])
                 }
             }
             .padding(.horizontal)

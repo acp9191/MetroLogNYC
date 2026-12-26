@@ -8,6 +8,8 @@ struct NearbySuggestionBannerView: View {
 
     @State private var isVisible = false
 
+    private var announcement: String { "You're near \(item.name)" }
+
     private func dismissWithAnimation(then action: @escaping () -> Void) {
         withAnimation(.easeOut(duration: 0.25)) {
             isVisible = false
@@ -57,6 +59,8 @@ struct NearbySuggestionBannerView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(announcement), \(SubwayLine.spokenList(item.lines))")
 
             // Action buttons
             HStack(spacing: 12) {
@@ -98,6 +102,8 @@ struct NearbySuggestionBannerView: View {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                 isVisible = true
             }
+            // The banner appears by itself, so VoiceOver has to be told
+            AccessibilityNotification.Announcement(announcement).post()
         }
     }
 }

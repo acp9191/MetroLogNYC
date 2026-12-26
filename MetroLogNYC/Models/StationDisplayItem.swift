@@ -89,6 +89,12 @@ struct StationDisplayItem: Identifiable, Hashable {
         stations.count
     }
 
+    /// Visit status in words, for VoiceOver
+    var visitStatus: String {
+        if isVisited { return "Visited" }
+        return isPartiallyVisited ? "\(visitedCount) of \(stationCount) stations visited" : "Not visited"
+    }
+
     /// Most recent visit date among all stations
     var lastVisitedDate: Date? {
         stations.compactMap { $0.visitedDate }.max()

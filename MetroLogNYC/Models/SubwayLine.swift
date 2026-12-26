@@ -69,6 +69,29 @@ enum SubwayLine: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Name for VoiceOver, which can't tell the three shuttles apart by their badges
+    var spokenName: String {
+        switch self {
+        case .gs: return "42 St Shuttle"
+        case .fs: return "Franklin Av Shuttle"
+        case .rs: return "Rockaway Park Shuttle"
+        case .sir: return "Staten Island Railway"
+        default: return "\(displayName) train"
+        }
+    }
+
+    /// Lines as VoiceOver should read them, such as "A, C trains, Franklin Av Shuttle"
+    static func spokenList(_ lines: [String]) -> String {
+        let known = sortedByDisplayOrder(lines).compactMap(from)
+        let named: Set<SubwayLine> = [.gs, .fs, .rs, .sir]
+        let trains = known.filter { !named.contains($0) }.map(\.displayName)
+        var parts = known.filter(named.contains).map(\.spokenName)
+        if !trains.isEmpty {
+            parts.insert(trains.joined(separator: ", ") + (trains.count == 1 ? " train" : " trains"), at: 0)
+        }
+        return parts.joined(separator: ", ")
+    }
+
     /// Official MTA color for each line
     var color: Color {
         switch self {
@@ -196,6 +219,8 @@ struct LineBadge: View {
                     .foregroundColor(subwayLine?.textColor ?? .white)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(subwayLine?.spokenName ?? line)
     }
 }
 

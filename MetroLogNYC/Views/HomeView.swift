@@ -51,6 +51,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Lines")
                             .font(.title2.bold())
+                            .accessibilityAddTraits(.isHeader)
                             .padding(.horizontal)
 
                         LazyVGrid(columns: [
@@ -74,6 +75,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Boroughs")
                             .font(.title2.bold())
+                            .accessibilityAddTraits(.isHeader)
                             .padding(.horizontal)
 
                         VStack(spacing: 12) {
@@ -153,6 +155,9 @@ struct ProgressHeroView: View {
         .padding(.vertical, 30)
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 20))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Overall progress")
+        .accessibilityValue("\(visitedCount) of \(totalCount) stops visited, \(progressPercent)%")
     }
 }
 
@@ -212,6 +217,9 @@ struct LineCard: View {
         .padding(12)
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(SubwayLine.from(line)?.spokenName ?? line)
+        .accessibilityValue("\(visited) of \(total) stops visited")
     }
 }
 
@@ -268,6 +276,9 @@ struct BoroughCard: View {
         .padding()
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(borough.rawValue)
+        .accessibilityValue("\(visited) of \(total) stops visited")
     }
 }
 

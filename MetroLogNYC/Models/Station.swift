@@ -43,6 +43,9 @@ final class Station {
     /// Whether the user has visited this station
     var isVisited: Bool { !visits.isEmpty }
 
+    /// Visit status in words, for VoiceOver
+    var visitStatus: String { isVisited ? "Visited" : "Not visited" }
+
     /// Date of the most recent visit
     var visitedDate: Date? { visits.map(\.date).max() }
 

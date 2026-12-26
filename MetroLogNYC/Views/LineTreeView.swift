@@ -57,6 +57,18 @@ struct TreeStationRow: View {
         .onTapGesture {
             onTap()
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(station.visitStatus)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction {
+            onTap()
+        }
+    }
+
+    private var accessibilityLabel: String {
+        let otherLines = connectingLines.filter { $0 != currentLine }
+        return otherLines.isEmpty ? station.name : "\(station.name), transfer to \(SubwayLine.spokenList(otherLines))"
     }
 
     // MARK: - Tree Components

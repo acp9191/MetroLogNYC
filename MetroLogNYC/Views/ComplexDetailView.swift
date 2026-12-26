@@ -59,6 +59,9 @@ struct ComplexDetailView: View {
             .overlay {
                 Circle().stroke(Color.white, lineWidth: 2)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(station.name)
+            .accessibilityValue(station.visitStatus)
     }
 
     // MARK: - Content Section
@@ -82,6 +85,7 @@ struct ComplexDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Subway Lines")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(.secondary)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 40))], spacing: 8) {
@@ -146,6 +150,7 @@ struct ComplexDetailView: View {
             Image(systemName: item.isVisited ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(item.isVisited ? .blue : .gray)
         }
+        .accessibilityLabel(item.visitStatus)
     }
 
     private var visitButton: some View {
@@ -165,6 +170,7 @@ struct ComplexDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Entrances")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(.secondary)
 
             ForEach(item.stations) { station in
@@ -221,6 +227,9 @@ struct EntranceRow: View {
             Spacer()
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(station.name), \(SubwayLine.spokenList(station.lines))")
+        .accessibilityValue(station.visitStatus)
     }
 
     private var entranceLines: some View {

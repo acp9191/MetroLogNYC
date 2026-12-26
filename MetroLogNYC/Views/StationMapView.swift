@@ -124,7 +124,7 @@ struct StationMapView: View {
                                     visitedFilter = filter
                                 } label: {
                                     HStack {
-                                        Text(filter.rawValue)
+                                        Text(filter.name)
                                         if visitedFilter == filter {
                                             Image(systemName: "checkmark")
                                         }
@@ -139,7 +139,7 @@ struct StationMapView: View {
                                 .clipShape(Circle())
                         }
                         .accessibilityLabel("Filter by visit status")
-                        .accessibilityValue(visitedFilter.rawValue)
+                        .accessibilityValue(visitedFilter.name)
 
                         // Route lines toggle
                         Button {

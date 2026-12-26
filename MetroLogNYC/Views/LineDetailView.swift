@@ -30,48 +30,47 @@ struct LineDetailView: View {
         return Double(visitedCount) / Double(lineStations.count)
     }
 
-    private struct LineNameInfo {
-        let displayName: String
-        let toolbarTitle: String
-        let officialName: String
-    }
-
-    private static let lineNames: [String: LineNameInfo] = [
-        "1":   .init(displayName: "1 Train - Broadway-Seventh Avenue",  toolbarTitle: "1 Train",          officialName: "Broadway–7 Avenue Local"),
-        "2":   .init(displayName: "2 Train - Broadway-Seventh Avenue",  toolbarTitle: "2 Train",          officialName: "7 Avenue Express"),
-        "3":   .init(displayName: "3 Train - Broadway-Seventh Avenue",  toolbarTitle: "3 Train",          officialName: "7 Avenue Express"),
-        "4":   .init(displayName: "4 Train - Lexington Avenue",         toolbarTitle: "4 Train",          officialName: "Lexington Avenue Express"),
-        "5":   .init(displayName: "5 Train - Lexington Avenue",         toolbarTitle: "5 Train",          officialName: "Lexington Avenue Express"),
-        "6":   .init(displayName: "6 Train - Lexington Avenue",         toolbarTitle: "6 Train",          officialName: "Lexington Avenue Local"),
-        "7":   .init(displayName: "7 Train - Flushing",                 toolbarTitle: "7 Train",          officialName: "Flushing Local"),
-        "A":   .init(displayName: "A Train - Eighth Avenue",            toolbarTitle: "A Train",          officialName: "8 Avenue Express"),
-        "B":   .init(displayName: "B Train - Sixth Avenue",             toolbarTitle: "B Train",          officialName: "6 Avenue Express"),
-        "C":   .init(displayName: "C Train - Eighth Avenue",            toolbarTitle: "C Train",          officialName: "8 Avenue Local"),
-        "D":   .init(displayName: "D Train - Sixth Avenue",             toolbarTitle: "D Train",          officialName: "6 Avenue Express"),
-        "E":   .init(displayName: "E Train - Eighth Avenue",            toolbarTitle: "E Train",          officialName: "8 Avenue Local"),
-        "F":   .init(displayName: "F Train - Sixth Avenue",             toolbarTitle: "F Train",          officialName: "Queens Blvd Express/6 Av Local"),
-        "G":   .init(displayName: "G Train - Crosstown",                toolbarTitle: "G Train",          officialName: "Brooklyn–Queens Crosstown"),
-        "J":   .init(displayName: "J Train - Nassau Street",            toolbarTitle: "J Train",          officialName: "Nassau Street Local"),
-        "Z":   .init(displayName: "Z Train - Nassau Street",            toolbarTitle: "Z Train",          officialName: "Nassau Street Express"),
-        "L":   .init(displayName: "L Train - Canarsie",                 toolbarTitle: "L Train",          officialName: "14 Street–Canarsie Local"),
-        "M":   .init(displayName: "M Train - Sixth Avenue",             toolbarTitle: "M Train",          officialName: "Queens Blvd/6 Av/Myrtle Av Local"),
-        "N":   .init(displayName: "N Train - Broadway",                 toolbarTitle: "N Train",          officialName: "Broadway Express"),
-        "Q":   .init(displayName: "Q Train - Broadway",                 toolbarTitle: "Q Train",          officialName: "Broadway Express"),
-        "R":   .init(displayName: "R Train - Broadway",                 toolbarTitle: "R Train",          officialName: "Broadway Local"),
-        "W":   .init(displayName: "W Train - Broadway",                 toolbarTitle: "W Train",          officialName: "Broadway Local"),
-        "GS":  .init(displayName: "42 St Shuttle",                      toolbarTitle: "42 St Shuttle",    officialName: "42 Street Shuttle"),
-        "FS":  .init(displayName: "Franklin Av Shuttle",                toolbarTitle: "Franklin Shuttle", officialName: "Franklin Avenue Shuttle"),
-        "RS":  .init(displayName: "Rockaway Park Shuttle",              toolbarTitle: "Rockaway Shuttle", officialName: "Rockaway Park Shuttle"),
-        "SIR": .init(displayName: "Staten Island Railway",              toolbarTitle: "SIR",              officialName: "Staten Island Railway"),
+    /// The MTA's names, which aren't translated
+    private static let officialNames: [String: String] = [
+        "1":   "Broadway–7 Avenue Local",
+        "2":   "7 Avenue Express",
+        "3":   "7 Avenue Express",
+        "4":   "Lexington Avenue Express",
+        "5":   "Lexington Avenue Express",
+        "6":   "Lexington Avenue Local",
+        "7":   "Flushing Local",
+        "A":   "8 Avenue Express",
+        "B":   "6 Avenue Express",
+        "C":   "8 Avenue Local",
+        "D":   "6 Avenue Express",
+        "E":   "8 Avenue Local",
+        "F":   "Queens Blvd Express/6 Av Local",
+        "G":   "Brooklyn–Queens Crosstown",
+        "J":   "Nassau Street Local",
+        "Z":   "Nassau Street Express",
+        "L":   "14 Street–Canarsie Local",
+        "M":   "Queens Blvd/6 Av/Myrtle Av Local",
+        "N":   "Broadway Express",
+        "Q":   "Broadway Express",
+        "R":   "Broadway Local",
+        "W":   "Broadway Local",
+        "GS":  "42 Street Shuttle",
+        "FS":  "Franklin Avenue Shuttle",
+        "RS":  "Rockaway Park Shuttle",
+        "SIR": "Staten Island Railway",
     ]
 
-    private var lineInfo: LineNameInfo {
-        Self.lineNames[line] ?? .init(displayName: "\(line) Train", toolbarTitle: "\(line) Train", officialName: "")
-    }
+    private var officialLineName: String { Self.officialNames[line] ?? "" }
 
-    private var lineName: String { lineInfo.displayName }
-    private var toolbarTitle: String { lineInfo.toolbarTitle }
-    private var officialLineName: String { lineInfo.officialName }
+    private var title: String {
+        switch line {
+        case "GS": "42 St Shuttle"
+        case "FS": "Franklin Shuttle"
+        case "RS": "Rockaway Shuttle"
+        case "SIR": "SIR"
+        default: String(localized: "\(line) Train")
+        }
+    }
 
     /// Get stations for a branch by name
     private func stationsForBranch(_ branch: LineRouteData.Branch) -> [Station] {
@@ -105,7 +104,7 @@ struct LineDetailView: View {
         let boroughGroups = LineRouteData.sections(of: allStations)
 
         ForEach(Array(boroughGroups.enumerated()), id: \.element.id) { groupIndex, group in
-            Section(header: Text(group.borough.rawValue)) {
+            Section(header: Text(group.borough.name)) {
                 ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
                     let position: StationPosition = station.id == allStations.first?.id ? .first
                         : station.id == allStations.last?.id ? .last : .middle
@@ -128,7 +127,7 @@ struct LineDetailView: View {
         let boroughGroupsBefore = LineRouteData.sections(of: stationsBeforeSplit)
 
         ForEach(Array(boroughGroupsBefore.enumerated()), id: \.element.id) { groupIndex, group in
-            Section(header: Text(group.borough.rawValue)) {
+            Section(header: Text(group.borough.name)) {
                 ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
                     let currentGlobalIndex = boroughGroupsBefore[0..<groupIndex].reduce(0) { $0 + $1.stations.count } + localIndex
                     let isLast = (groupIndex == boroughGroupsBefore.count - 1) && (localIndex == group.stations.count - 1)
@@ -152,7 +151,7 @@ struct LineDetailView: View {
         if !branchStations.isEmpty {
             let branchBoroughs = LineRouteData.sections(of: branchStations)
             ForEach(Array(branchBoroughs.enumerated()), id: \.element.id) { groupIndex, group in
-                let sectionTitle = groupIndex == 0 ? "To \(branch.name)" : group.borough.rawValue
+                let sectionTitle = groupIndex == 0 ? String(localized: "To \(branch.name)") : group.borough.name
                 Section(header: Text(sectionTitle)) {
                     ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
                         let isLast = (groupIndex == branchBoroughs.count - 1) && (localIndex == group.stations.count - 1)
@@ -206,14 +205,14 @@ struct LineDetailView: View {
             treeStyleContent
         }
         .listStyle(.insetGrouped)
-        .navigationTitle(lineName)
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 8) {
                     LineBadge(line: line, size: 28)
                         .accessibilityHidden(true) // The title says it
-                    Text(toolbarTitle)
+                    Text(title)
                         .font(.headline)
                 }
             }

@@ -30,8 +30,8 @@ struct VisitBackup: Codable, Equatable {
 
         var errorDescription: String? {
             switch self {
-            case .notABackup: "This file isn't a MetroLog NYC backup."
-            case .newerVersion: "This backup is from a newer version of MetroLog NYC. Update the app, then try again."
+            case .notABackup: String(localized: "This file isn't a MetroLog NYC backup.")
+            case .newerVersion: String(localized: "This backup is from a newer version of MetroLog NYC. Update the app, then try again.")
             }
         }
     }

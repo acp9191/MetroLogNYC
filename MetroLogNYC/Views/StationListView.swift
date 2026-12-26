@@ -20,7 +20,7 @@ struct StationListView: View {
             (searchText.isEmpty
                 || item.name.localizedCaseInsensitiveContains(searchText)
                 || item.lines.contains { $0.localizedCaseInsensitiveContains(searchText) }
-                || item.borough.rawValue.localizedCaseInsensitiveContains(searchText))
+                || item.borough.name.localizedCaseInsensitiveContains(searchText))
             && (selectedBorough == nil || item.borough == selectedBorough)
             && (selectedLine == nil || item.lines.contains(selectedLine!))
             && (visitedFilter == .all
@@ -32,7 +32,7 @@ struct StationListView: View {
         case .name:
             result.sort { $0.name < $1.name }
         case .borough:
-            result.sort { ($0.borough.rawValue, $0.name) < ($1.borough.rawValue, $1.name) }
+            result.sort { ($0.borough.name, $0.name) < ($1.borough.name, $1.name) }
         case .recentlyVisited:
             result.sort { ($0.lastVisitedDate ?? .distantPast) > ($1.lastVisitedDate ?? .distantPast) }
         }
@@ -112,7 +112,7 @@ struct StationListView: View {
                                     sortOption = sort
                                 } label: {
                                     HStack {
-                                        Text(sort.rawValue)
+                                        Text(sort.name)
                                         if sortOption == sort {
                                             Image(systemName: "checkmark")
                                         }
@@ -128,7 +128,7 @@ struct StationListView: View {
                                     visitedFilter = filter
                                 } label: {
                                     HStack {
-                                        Text(filter.rawValue)
+                                        Text(filter.name)
                                         if visitedFilter == filter {
                                             Image(systemName: "checkmark")
                                         }
@@ -147,7 +147,7 @@ struct StationListView: View {
                                     selectedBorough = borough
                                 } label: {
                                     HStack {
-                                        Text(borough.rawValue)
+                                        Text(borough.name)
                                         if selectedBorough == borough {
                                             Image(systemName: "checkmark")
                                         }
@@ -208,13 +208,13 @@ struct FilterChipsView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 if let borough = selectedBorough {
-                    FilterChip(text: borough.rawValue) {
+                    FilterChip(text: borough.name) {
                         selectedBorough = nil
                     }
                 }
 
                 if visitedFilter != .all {
-                    FilterChip(text: visitedFilter.rawValue) {
+                    FilterChip(text: visitedFilter.name) {
                         visitedFilter = .all
                     }
                 }

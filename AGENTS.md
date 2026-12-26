@@ -30,6 +30,15 @@ picked up automatically. Don't list them in the project file.
   so use `fix:` for anything users should get.
 - Don't edit the version in the project file. The release workflow sets it.
 
+## Text and translations
+
+- The app is in English and Spanish. New text needs a Spanish entry in
+  `Localizable.xcstrings`. Building in Xcode adds new keys to it, but building
+  from the command line doesn't, and the tests can't tell if one is missing.
+- `Text("...")` is translated, but a plain `String` isn't, so use
+  `String(localized:)`. Never show a `rawValue`: some are stored in the database.
+- Don't translate station names or the MTA's line names. They match the signs.
+
 ## Protecting people's visits
 
 The visits on someone's phone are the only copy, so treat stored data with care.

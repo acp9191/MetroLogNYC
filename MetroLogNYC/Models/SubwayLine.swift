@@ -76,7 +76,7 @@ enum SubwayLine: String, CaseIterable, Identifiable {
         case .fs: return "Franklin Av Shuttle"
         case .rs: return "Rockaway Park Shuttle"
         case .sir: return "Staten Island Railway"
-        default: return "\(displayName) train"
+        default: return String(localized: "\(displayName) train")
         }
     }
 
@@ -87,7 +87,8 @@ enum SubwayLine: String, CaseIterable, Identifiable {
         let trains = known.filter { !named.contains($0) }.map(\.displayName)
         var parts = known.filter(named.contains).map(\.spokenName)
         if !trains.isEmpty {
-            parts.insert(trains.joined(separator: ", ") + (trains.count == 1 ? " train" : " trains"), at: 0)
+            let names = trains.joined(separator: ", ")
+            parts.insert(trains.count == 1 ? String(localized: "\(names) train") : String(localized: "\(names) trains"), at: 0)
         }
         return parts.joined(separator: ", ")
     }
@@ -206,7 +207,7 @@ struct LineBadge: View {
 
             if hasSuperscript {
                 HStack(alignment: .top, spacing: 0) {
-                    Text("S")
+                    Text(verbatim: "S")
                         .font(.system(size: size * 0.45, weight: .bold))
                     Text(superscriptLetter)
                         .font(.system(size: size * 0.25, weight: .bold))

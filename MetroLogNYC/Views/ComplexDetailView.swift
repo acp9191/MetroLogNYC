@@ -105,7 +105,7 @@ struct ComplexDetailView: View {
     private var boroughSection: some View {
         HStack {
             Label {
-                Text(item.borough.rawValue)
+                Text(item.borough.name)
                     .font(.body)
             } icon: {
                 Image(systemName: "building.2")

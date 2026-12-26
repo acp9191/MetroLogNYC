@@ -36,7 +36,7 @@ struct StationDisplayRowView: View {
                 }
 
                 // Borough
-                Text(item.borough.rawValue)
+                Text(item.borough.name)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -51,7 +51,7 @@ struct StationDisplayRowView: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.name), \(item.borough.rawValue), \(SubwayLine.spokenList(item.lines))")
+        .accessibilityLabel("\(item.name), \(item.borough.name), \(SubwayLine.spokenList(item.lines))")
         .accessibilityValue(item.visitStatus)
         .accessibilityAddTraits(.isButton)
         .accessibilityActivationPoint(.center) // Or it lands on the checkmark, which marks a visit

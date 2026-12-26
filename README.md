@@ -11,6 +11,7 @@ An iOS app to track your NYC subway station visits.
 - Interactive map with color-coded station markers
 - Filter stations by line, borough, or visited status
 - Persistent data storage with SwiftData
+- Available in English and Spanish
 
 ## Requirements
 

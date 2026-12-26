@@ -23,6 +23,7 @@ struct PreferencesView: View {
         NavigationStack {
             Form {
                 suggestionsSection
+                languageSection
                 backupSection
                 aboutSection
             }
@@ -69,13 +70,34 @@ struct PreferencesView: View {
         return Section {
             Toggle("Nearby Suggestions", isOn: $locationService.suggestsNearbyStops)
             if locationService.suggestsNearbyStops && isLocationDenied {
-                Button("Allow Location in Settings") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                }
+                Button("Allow Location in Settings", action: openSettings)
             }
         } footer: {
             Text("Suggests marking a stop as visited when you're at one you haven't been to. Only works while the app is open.")
         }
+    }
+
+    private func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+    }
+
+    // MARK: - Language
+
+    /// iOS lets people choose each app's language, so this only shows the current one and links there.
+    private var languageSection: some View {
+        Section {
+            Button(action: openSettings) {
+                LabeledContent("Language", value: currentLanguage)
+            }
+            .foregroundStyle(.primary)
+        } footer: {
+            Text("Choose a language on MetroLog NYC's page in Settings. If there's no Language option there, first add the language in General, Language & Region.")
+        }
+    }
+
+    private var currentLanguage: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale(identifier: code).localizedString(forLanguageCode: code)?.localizedCapitalized ?? code
     }
 
     // MARK: - Backup
@@ -109,8 +131,8 @@ struct PreferencesView: View {
             defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
             let result = try VisitBackup(data: Data(contentsOf: url)).restore(to: modelContext)
 
-            var lines = ["Visits added: \(result.added)", "Already saved: \(result.alreadySaved)"]
-            if result.unknownStation > 0 { lines.append("Skipped, station not found: \(result.unknownStation)") }
+            var lines = [String(localized: "Visits added: \(result.added)"), String(localized: "Already saved: \(result.alreadySaved)")]
+            if result.unknownStation > 0 { lines.append(String(localized: "Skipped, station not found: \(result.unknownStation)")) }
             message = Message(title: "Backup Restored", text: lines.joined(separator: "\n"))
         } catch {
             message = Message(title: "Couldn't Restore the Backup", text: error.localizedDescription)

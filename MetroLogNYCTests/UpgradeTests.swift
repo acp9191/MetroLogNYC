@@ -25,8 +25,7 @@ struct UpgradeTests {
 
         // The first launch upgrades the database. The next ones must leave it alone.
         for launch in 1...3 {
-            let schema = MetroLogNYCApp.schema
-            let container = try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: store))
+            let container = try MetroLogNYCApp.makeContainer(ModelConfiguration(schema: MetroLogNYCApp.schema, url: store))
             StationData.sync(modelContext: container.mainContext)
 
             // A new context reads what was saved rather than what's in memory.

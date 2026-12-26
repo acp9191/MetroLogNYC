@@ -42,8 +42,9 @@ The visits on someone's phone are the only copy, so treat stored data with care.
 - `Station.legacyIsVisited` and `legacyVisitedDate` hold visits from 1.2.7 and
   earlier. Keep them: people can update from any old version.
 - Only make model changes SwiftData can migrate by itself, such as adding an
-  optional property. There is no migration plan, and the app crashes at launch
-  if the database can't be opened.
+  optional property. There is no migration plan, and if the database can't be
+  opened, people only see an error screen.
+- Never delete or replace a database that fails to open.
 - `UpgradeTests` opens a real database from 1.2.6 and checks that every visit
   survives. Never edit or regenerate its fixture. When a release ships a changed
   model, add a fixture from that version too.

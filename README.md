@@ -15,7 +15,7 @@ An iOS app to track your NYC subway station visits.
 ## Requirements
 
 - iOS 17.0+
-- Xcode 15.0+
+- Xcode 16.0+
 
 ## Getting Started
 

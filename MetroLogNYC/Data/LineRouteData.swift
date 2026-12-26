@@ -1007,3 +1007,58 @@ struct LineRouteData {
         "Tottenville"
     ]
 }
+
+// MARK: - Matching Routes to Stations
+
+extension LineRouteData {
+
+    /// The stations for a list of route names, in route order. `stations` should only hold
+    /// stations on the line. Some lines use a name twice (the B stops at two 7 Avs), so a
+    /// repeated name takes the unused station closest to the previous stop.
+    static func stations(named names: [String], from stations: [Station]) -> [Station] {
+        var unused = Dictionary(grouping: stations, by: \.name)
+        var result: [Station] = []
+
+        for name in names {
+            guard let candidates = unused[name], !candidates.isEmpty else { continue }
+            var index = 0
+            if let previous = result.last {
+                index = candidates.indices.min {
+                    roughDistance(previous, candidates[$0]) < roughDistance(previous, candidates[$1])
+                } ?? 0
+            }
+            result.append(candidates[index])
+            unused[name]?.remove(at: index)
+        }
+        return result
+    }
+
+    /// Only good for comparing which station is closer
+    private static func roughDistance(_ a: Station, _ b: Station) -> Double {
+        let latitude = a.latitude - b.latitude
+        let longitude = a.longitude - b.longitude
+        return latitude * latitude + longitude * longitude
+    }
+
+    /// A run of consecutive stops in one borough. A line can enter the same borough twice
+    /// (the M starts and ends in Queens), so the borough alone doesn't identify a section.
+    struct BoroughSection: Identifiable {
+        let borough: Borough
+        var stations: [Station]
+
+        var id: UUID { stations[0].id }
+    }
+
+    /// Group stations by borough while maintaining route order
+    static func sections(of stations: [Station]) -> [BoroughSection] {
+        var sections: [BoroughSection] = []
+        for station in stations {
+            if station.borough == sections.last?.borough {
+                sections[sections.count - 1].stations.append(station)
+            } else {
+                sections.append(BoroughSection(borough: station.borough, stations: [station]))
+            }
+        }
+        return sections
+    }
+}

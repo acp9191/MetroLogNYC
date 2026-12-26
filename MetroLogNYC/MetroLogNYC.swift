@@ -7,6 +7,9 @@ struct MetroLogNYCApp: App {
     let modelContainer: ModelContainer
     @State private var locationService = LocationService.shared
 
+    /// Everything the app stores. The upgrade test opens an old database with it.
+    static let schema = Schema([Station.self, StationComplex.self, Visit.self])
+
     /// Unit tests launch the app as their host. Keep those runs away from the
     /// real store and the location prompt.
     private static let isRunningTests =
@@ -14,9 +17,8 @@ struct MetroLogNYCApp: App {
 
     init() {
         do {
-            let schema = Schema([Station.self, StationComplex.self, Visit.self])
-            let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: Self.isRunningTests)
-            modelContainer = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let modelConfiguration = ModelConfiguration(schema: Self.schema, isStoredInMemoryOnly: Self.isRunningTests)
+            modelContainer = try ModelContainer(for: Self.schema, configurations: [modelConfiguration])
         } catch {
             fatalError("Failed to create ModelContainer: \(error)")
         }

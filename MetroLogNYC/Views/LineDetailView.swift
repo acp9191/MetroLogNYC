@@ -13,7 +13,7 @@ struct LineDetailView: View {
 
     /// Stations sorted by route order
     private var orderedStations: [Station] {
-        LineRouteData.stations(named: routeData.mainLine, from: lineStations)
+        LineRouteData.stations(withIDs: routeData.mainLine, from: lineStations)
     }
 
     /// Route data for branching display
@@ -75,7 +75,7 @@ struct LineDetailView: View {
 
     /// Get stations for a branch by name
     private func stationsForBranch(_ branch: LineRouteData.Branch) -> [Station] {
-        LineRouteData.stations(named: branch.stations, from: lineStations)
+        LineRouteData.stations(withIDs: branch.stations, from: lineStations)
     }
 
     /// The color for this subway line
@@ -120,8 +120,8 @@ struct LineDetailView: View {
     @ViewBuilder
     private func gitStyleBottomBranchContent(_ branch: LineRouteData.Branch) -> some View {
         // Stations before the split (up to and including branch point)
-        let stationsBeforeSplit = LineRouteData.stations(named: routeData.stationsBeforeBranch(branch), from: lineStations)
-        let mainContinuation = LineRouteData.stations(named: routeData.stationsAfterBranch(branch), from: lineStations)
+        let stationsBeforeSplit = LineRouteData.stations(withIDs: routeData.stationsBeforeBranch(branch), from: lineStations)
+        let mainContinuation = LineRouteData.stations(withIDs: routeData.stationsAfterBranch(branch), from: lineStations)
         let branchStations = stationsForBranch(branch)
 
         // Group stations before split by borough

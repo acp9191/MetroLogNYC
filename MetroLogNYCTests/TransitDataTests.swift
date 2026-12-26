@@ -10,7 +10,7 @@ struct TransitDataTests {
     @Test(arguments: SubwayLine.displayOrder)
     func routeListsExactlyTheStationsOnTheLine(line: String) throws {
         let subwayLine = try #require(SubwayLine.from(line))
-        let served = StationData.allStations.filter { $0.lines.contains(subwayLine) }.map(\.name)
+        let served = StationData.allStations.filter { $0.lines.contains(subwayLine) }.map(\.id)
         #expect(LineRouteData.route(for: line).allStations.sorted() == served.sorted())
     }
 
@@ -28,6 +28,12 @@ struct TransitDataTests {
             #expect((40.49...40.92).contains(station.latitude), "\(station.name)")
             #expect((-74.26 ... -73.70).contains(station.longitude), "\(station.name)")
         }
+    }
+
+    @Test func stationIDsAreUnique() {
+        let ids = StationData.allStations.map(\.id)
+        #expect(ids.allSatisfy { !$0.isEmpty })
+        #expect(Set(ids).count == ids.count)
     }
 
     @Test func complexesAndStationsReferToEachOther() {
@@ -96,7 +102,9 @@ struct StoredDataTests {
         #expect(item.lastVisitedDate == nil)
     }
 
-    @Test func correctionsReachExistingUsersWithoutLosingVisits() throws {
+    /// `hasIDs` is false for stations saved by version 1.2, which are matched on their details.
+    @Test(arguments: [true, false])
+    func correctionsReachExistingUsersWithoutLosingVisits(hasIDs: Bool) throws {
         typealias Info = StationData.StationInfo
         let container = try ModelContainer(
             for: Station.self, StationComplex.self,
@@ -104,28 +112,29 @@ struct StoredDataTests {
         )
         let context = container.mainContext
 
-        func info(_ name: String, _ lines: [SubwayLine], _ latitude: Double, complex: String? = nil) -> Info {
-            Info(name: name, lines: lines, latitude: latitude, longitude: -73.95, borough: .queens, complexName: complex)
+        func info(_ id: String, _ name: String, _ lines: [SubwayLine], _ latitude: Double, complex: String? = nil) -> Info {
+            Info(id: id, name: name, lines: lines, latitude: latitude, longitude: -73.95, borough: .queens, complexName: complex)
         }
         let old = [
-            info("Relined", [.f], 40.70),
-            info("Moved", [.a], 40.71),
-            info("Old Name", [.g], 40.72),
-            info("Joins Complex", [.l], 40.73, complex: "Old Complex"),
-            info("Closed, visited", [.b], 40.74),
-            info("Closed, unvisited", [.b], 40.75),
+            info("1", "Relined", [.f], 40.70),
+            info("2", "Moved", [.a], 40.71),
+            info("3", "Old Name", [.g], 40.72),
+            info("4", "Joins Complex", [.l], 40.73, complex: "Old Complex"),
+            info("5", "Closed, visited", [.b], 40.74),
+            info("6", "Closed, unvisited", [.b], 40.75),
         ]
         StationData.sync(modelContext: context, stations: old, complexes: [.init(name: "Old Complex", borough: .queens)])
-        for station in try context.fetch(FetchDescriptor<Station>()) where station.name != "Closed, unvisited" {
-            station.toggleVisited()
+        for station in try context.fetch(FetchDescriptor<Station>()) {
+            if station.name != "Closed, unvisited" { station.toggleVisited() }
+            if !hasIDs { station.stopID = nil }
         }
 
         let new = [
-            info("Relined", [.m], 40.70),
-            info("Moved", [.a, .c], 40.715),
-            info("New Name", [.g], 40.7201),
-            info("Joins Complex", [.l], 40.73, complex: "New Complex"),
-            info("Opened", [.q], 40.80),
+            info("1", "Relined", [.m], 40.70),
+            info("2", "Moved", [.a, .c], 40.715),
+            info("3", "New Name", [.g], 40.7201),
+            info("4", "Joins Complex", [.l], 40.73, complex: "New Complex"),
+            info("7", "Opened", [.q], 40.80),
         ]
         StationData.sync(modelContext: context, stations: new, complexes: [.init(name: "New Complex", borough: .queens)])
 
@@ -133,6 +142,7 @@ struct StoredDataTests {
         let visited = Set(stations.filter { $0.isVisited && $0.visitedDate != nil }.map(\.name))
         #expect(visited == ["Relined", "Moved", "New Name", "Joins Complex", "Closed, visited"])
         #expect(Set(stations.filter { !$0.isVisited }.map(\.name)) == ["Opened"])
+        #expect(stations.first { $0.name == "New Name" }?.stopID == "3")
         #expect(stations.first { $0.name == "Relined" }?.lines == ["M"])
         #expect(stations.first { $0.name == "Moved" }?.latitude == 40.715)
         #expect(stations.first { $0.name == "Joins Complex" }?.complex?.name == "New Complex")
@@ -165,18 +175,9 @@ struct LineSectionTests {
         let served = try container.mainContext.fetch(FetchDescriptor<Station>()).filter { $0.lines.contains(line) }
         let route = LineRouteData.route(for: line).allStations
 
-        let shown = LineRouteData.stations(named: route, from: served)
+        let shown = LineRouteData.stations(withIDs: route, from: served)
 
-        #expect(shown.map(\.name) == route)
+        #expect(shown.map(\.stopID) == route)
         #expect(Set(shown.map(\.id)) == Set(served.map(\.id)))
-    }
-
-    @Test func aRepeatedNameTakesTheClosestStation() {
-        func station(_ name: String, _ latitude: Double) -> Station {
-            Station(name: name, lines: [.b], latitude: latitude, longitude: -73.9, borough: .manhattan)
-        }
-        let stations = [station("7 Av", 40.67), station("Start", 40.77), station("7 Av", 40.76), station("End", 40.66)]
-        let shown = LineRouteData.stations(named: ["Start", "7 Av", "7 Av", "Unknown", "End"], from: stations)
-        #expect(shown.map(\.latitude) == [40.77, 40.76, 40.67, 40.66])
     }
 }

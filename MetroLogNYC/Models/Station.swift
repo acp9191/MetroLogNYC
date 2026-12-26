@@ -8,6 +8,9 @@ final class Station {
     /// Unique identifier for the station
     var id: UUID
 
+    /// The MTA's permanent ID. Nil only for stations saved by version 1.2, until the next launch.
+    var stopID: String?
+
     /// Station name (e.g., "Times Sq-42 St")
     var name: String
 
@@ -40,6 +43,7 @@ final class Station {
 
     init(
         id: UUID = UUID(),
+        stopID: String? = nil,
         name: String,
         lines: [SubwayLine],
         latitude: Double,
@@ -49,6 +53,7 @@ final class Station {
         visitedDate: Date? = nil
     ) {
         self.id = id
+        self.stopID = stopID
         self.name = name
         self.lines = lines.map { $0.rawValue }
         self.latitude = latitude

@@ -44,7 +44,7 @@ final class Station {
     var isVisited: Bool { !visits.isEmpty }
 
     /// Visit status in words, for VoiceOver
-    var visitStatus: String { isVisited ? "Visited" : "Not visited" }
+    var visitStatus: String { isVisited ? String(localized: "Visited") : String(localized: "Not visited") }
 
     /// Date of the most recent visit
     var visitedDate: Date? { visits.map(\.date).max() }
@@ -122,6 +122,17 @@ enum Borough: String, CaseIterable, Identifiable {
     case statenIsland = "Staten Island"
 
     var id: String { rawValue }
+
+    /// Name to show. The raw value is stored in the database, so it's never translated.
+    var name: String {
+        switch self {
+        case .manhattan: String(localized: "Manhattan")
+        case .brooklyn: String(localized: "Brooklyn")
+        case .queens: String(localized: "Queens")
+        case .bronx: String(localized: "Bronx")
+        case .statenIsland: String(localized: "Staten Island")
+        }
+    }
 }
 
 // MARK: - Filter Options
@@ -131,6 +142,14 @@ enum StationFilter: String, CaseIterable, Identifiable {
     case unvisited = "Unvisited"
 
     var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .all: String(localized: "filter.all", defaultValue: "All", comment: "Shows every stop")
+        case .visited: String(localized: "filter.visited", defaultValue: "Visited", comment: "Shows only visited stops")
+        case .unvisited: String(localized: "filter.unvisited", defaultValue: "Unvisited", comment: "Shows only unvisited stops")
+        }
+    }
 }
 
 enum StationSort: String, CaseIterable, Identifiable {
@@ -139,6 +158,14 @@ enum StationSort: String, CaseIterable, Identifiable {
     case recentlyVisited = "Recently Visited"
 
     var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .name: String(localized: "sort.name", defaultValue: "Name", comment: "Sorts stops by name")
+        case .borough: String(localized: "sort.borough", defaultValue: "Borough", comment: "Sorts stops by borough")
+        case .recentlyVisited: String(localized: "sort.recent", defaultValue: "Recently Visited", comment: "Sorts stops by last visit")
+        }
+    }
 }
 
 extension Double {

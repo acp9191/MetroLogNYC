@@ -8,7 +8,7 @@ struct NearbySuggestionBannerView: View {
 
     @State private var isVisible = false
 
-    private var announcement: String { "You're near \(item.name)" }
+    private var announcement: String { String(localized: "You're near \(item.name)") }
 
     private func dismissWithAnimation(then action: @escaping () -> Void) {
         withAnimation(.easeOut(duration: 0.25)) {

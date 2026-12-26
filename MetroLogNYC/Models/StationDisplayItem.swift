@@ -91,8 +91,10 @@ struct StationDisplayItem: Identifiable, Hashable {
 
     /// Visit status in words, for VoiceOver
     var visitStatus: String {
-        if isVisited { return "Visited" }
-        return isPartiallyVisited ? "\(visitedCount) of \(stationCount) stations visited" : "Not visited"
+        if isVisited { return String(localized: "Visited") }
+        return isPartiallyVisited
+            ? String(localized: "\(visitedCount) of \(stationCount) stations visited")
+            : String(localized: "Not visited")
     }
 
     /// Most recent visit date among all stations

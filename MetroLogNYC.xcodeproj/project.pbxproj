@@ -152,6 +152,7 @@
 			knownRegions = (
 				en,
 				Base,
+				es,
 			);
 			mainGroup = A1000004232B5F0000000001;
 			preferredProjectObjectVersion = 77;

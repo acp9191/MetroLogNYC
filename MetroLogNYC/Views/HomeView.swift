@@ -263,7 +263,7 @@ struct BoroughCard: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(borough.rawValue)
+                    Text(borough.name)
                         .font(.headline)
                     Spacer()
                     Text("\(visited)/\(total)")
@@ -288,7 +288,7 @@ struct BoroughCard: View {
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(borough.rawValue)
+        .accessibilityLabel(borough.name)
         .accessibilityValue("\(visited) of \(total) stops visited")
     }
 }

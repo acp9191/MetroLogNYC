@@ -3,9 +3,6 @@ import CoreLocation
 import SwiftUI
 import SwiftData
 import Observation
-import OSLog
-
-private let logger = Logger(subsystem: "com.averypeterson.MetroLogNYC", category: "Location")
 
 /// Service that manages location updates and detects nearby unvisited subway stations
 @MainActor
@@ -87,11 +84,6 @@ final class LocationService: NSObject {
     func markSuggestionAsVisited() {
         guard let suggestion = nearbyStationSuggestion else { return }
         suggestion.markVisited()
-        do {
-            try modelContext?.save()
-        } catch {
-            logger.error("Failed to save visited suggestion: \(error.localizedDescription)")
-        }
         currentSuggestionId = nil
         nearbyStationSuggestion = nil
 

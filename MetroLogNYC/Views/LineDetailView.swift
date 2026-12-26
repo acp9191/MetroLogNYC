@@ -13,29 +13,7 @@ struct LineDetailView: View {
 
     /// Stations sorted by route order
     private var orderedStations: [Station] {
-        stationsFromNames(routeData.mainLine, excludeUsed: true)
-    }
-
-    /// Get the best matching station from duplicates based on proximity to previous station
-    private func bestMatch(from candidates: [Station], previousStation: Station?) -> Station? {
-        guard !candidates.isEmpty else { return nil }
-        guard candidates.count > 1, let prev = previousStation else {
-            return candidates.first
-        }
-
-        // Pick the candidate closest to the previous station
-        return candidates.min { station1, station2 in
-            let dist1 = distance(from: prev, to: station1)
-            let dist2 = distance(from: prev, to: station2)
-            return dist1 < dist2
-        }
-    }
-
-    /// Calculate rough distance between two stations
-    private func distance(from s1: Station, to s2: Station) -> Double {
-        let latDiff = s1.latitude - s2.latitude
-        let lonDiff = s1.longitude - s2.longitude
-        return latDiff * latDiff + lonDiff * lonDiff
+        LineRouteData.stations(named: routeData.mainLine, from: lineStations)
     }
 
     /// Route data for branching display
@@ -97,60 +75,12 @@ struct LineDetailView: View {
 
     /// Get stations for a branch by name
     private func stationsForBranch(_ branch: LineRouteData.Branch) -> [Station] {
-        return stationsFromNames(branch.stations, excludeUsed: true)
+        LineRouteData.stations(named: branch.stations, from: lineStations)
     }
 
     /// The color for this subway line
     private var lineColor: Color {
         SubwayLine.from(line)?.color ?? .gray
-    }
-
-    /// A run of consecutive stops in one borough. A line can enter the same borough twice
-    /// (the M starts and ends in Queens), so the borough alone doesn't identify a section.
-    struct BoroughSection: Identifiable {
-        let borough: Borough
-        var stations: [Station]
-
-        var id: UUID { stations[0].id }
-    }
-
-    /// Group stations by borough while maintaining route order
-    static func stationsByBorough(_ stations: [Station]) -> [BoroughSection] {
-        var sections: [BoroughSection] = []
-        for station in stations {
-            if station.borough == sections.last?.borough {
-                sections[sections.count - 1].stations.append(station)
-            } else {
-                sections.append(BoroughSection(borough: station.borough, stations: [station]))
-            }
-        }
-        return sections
-    }
-
-    /// Get stations from name list, using proximity to disambiguate duplicates
-    /// - Parameters:
-    ///   - names: List of station names in route order
-    ///   - excludeUsed: If true, each station can only be used once (for handling duplicate names like "7 Av")
-    private func stationsFromNames(_ names: [String], excludeUsed: Bool = false) -> [Station] {
-        let stationsByName = Dictionary(grouping: lineStations) { $0.name }
-        var result: [Station] = []
-        var usedStationIds: Set<UUID> = []
-
-        for name in names {
-            guard var candidates = stationsByName[name] else { continue }
-
-            // Filter out already-used stations if needed
-            if excludeUsed {
-                candidates = candidates.filter { !usedStationIds.contains($0.id) }
-            }
-
-            if let match = bestMatch(from: candidates, previousStation: result.last) {
-                result.append(match)
-                usedStationIds.insert(match.id)
-            }
-        }
-
-        return result
     }
 
     // MARK: - Tree Style Content
@@ -172,7 +102,7 @@ struct LineDetailView: View {
     @ViewBuilder
     private var simpleTreeContent: some View {
         let allStations = orderedStations
-        let boroughGroups = Self.stationsByBorough(allStations)
+        let boroughGroups = LineRouteData.sections(of: allStations)
 
         ForEach(Array(boroughGroups.enumerated()), id: \.element.id) { groupIndex, group in
             Section(header: Text(group.borough.rawValue)) {
@@ -190,12 +120,12 @@ struct LineDetailView: View {
     @ViewBuilder
     private func gitStyleBottomBranchContent(_ branch: LineRouteData.Branch) -> some View {
         // Stations before the split (up to and including branch point)
-        let stationsBeforeSplit = stationsFromNames(routeData.stationsBeforeBranch(branch))
-        let mainContinuation = stationsFromNames(routeData.stationsAfterBranch(branch))
+        let stationsBeforeSplit = LineRouteData.stations(named: routeData.stationsBeforeBranch(branch), from: lineStations)
+        let mainContinuation = LineRouteData.stations(named: routeData.stationsAfterBranch(branch), from: lineStations)
         let branchStations = stationsForBranch(branch)
 
         // Group stations before split by borough
-        let boroughGroupsBefore = Self.stationsByBorough(stationsBeforeSplit)
+        let boroughGroupsBefore = LineRouteData.sections(of: stationsBeforeSplit)
 
         ForEach(Array(boroughGroupsBefore.enumerated()), id: \.element.id) { groupIndex, group in
             Section(header: Text(group.borough.rawValue)) {
@@ -220,7 +150,7 @@ struct LineDetailView: View {
 
         // Far Rockaway branch continues as the main line visually (connects from Rockaway Blvd)
         if !branchStations.isEmpty {
-            let branchBoroughs = Self.stationsByBorough(branchStations)
+            let branchBoroughs = LineRouteData.sections(of: branchStations)
             ForEach(Array(branchBoroughs.enumerated()), id: \.element.id) { groupIndex, group in
                 let sectionTitle = groupIndex == 0 ? "To \(branch.name)" : group.borough.rawValue
                 Section(header: Text(sectionTitle)) {

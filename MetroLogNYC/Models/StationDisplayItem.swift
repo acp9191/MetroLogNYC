@@ -2,6 +2,9 @@ import Foundation
 import SwiftUI
 import SwiftData
 import CoreLocation
+import OSLog
+
+private let logger = Logger(subsystem: "com.averypeterson.MetroLogNYC", category: "Visits")
 
 /// A unified display item that represents either a station complex or a standalone station
 /// This provides a consistent interface for the list view regardless of whether
@@ -101,12 +104,24 @@ struct StationDisplayItem: Identifiable, Hashable {
                 station.toggleVisited()
             }
         }
+        save()
     }
 
     /// Mark all stations as visited
     func markVisited() {
         for station in stations where !station.isVisited {
             station.toggleVisited()
+        }
+        save()
+    }
+
+    /// Save right away rather than wait for autosave, so a visit survives the app being closed.
+    /// Every screen marks visits through this type, so none of them need to save.
+    private func save() {
+        do {
+            try stations.first?.modelContext?.save()
+        } catch {
+            logger.error("Failed to save visit: \(error.localizedDescription)")
         }
     }
 

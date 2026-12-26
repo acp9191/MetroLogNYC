@@ -88,6 +88,7 @@ struct StoredDataTests {
 
         item.toggleVisited()
         #expect(item.isVisited)
+        #expect(!context.hasChanges, "Visits should be saved right away")
         #expect(item.stations.allSatisfy { $0.visitedDate != nil })
 
         item.toggleVisited()
@@ -147,10 +148,35 @@ struct LineSectionTests {
         let boroughs: [Borough] = [.queens, .queens, .brooklyn, .manhattan, .queens]
         let stations = boroughs.map { Station(name: "Stop", lines: [.m], latitude: 40.7, longitude: -73.9, borough: $0) }
 
-        let sections = LineDetailView.stationsByBorough(stations)
+        let sections = LineRouteData.sections(of: stations)
 
         #expect(sections.map(\.borough) == [.queens, .brooklyn, .manhattan, .queens])
         #expect(sections.flatMap(\.stations).map(\.id) == stations.map(\.id))
         #expect(Set(sections.map(\.id)).count == sections.count)
+    }
+
+    @Test(arguments: SubwayLine.displayOrder)
+    func everyLinePageShowsEachStationOnceInRouteOrder(line: String) throws {
+        let container = try ModelContainer(
+            for: Station.self, StationComplex.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        StationData.sync(modelContext: container.mainContext)
+        let served = try container.mainContext.fetch(FetchDescriptor<Station>()).filter { $0.lines.contains(line) }
+        let route = LineRouteData.route(for: line).allStations
+
+        let shown = LineRouteData.stations(named: route, from: served)
+
+        #expect(shown.map(\.name) == route)
+        #expect(Set(shown.map(\.id)) == Set(served.map(\.id)))
+    }
+
+    @Test func aRepeatedNameTakesTheClosestStation() {
+        func station(_ name: String, _ latitude: Double) -> Station {
+            Station(name: name, lines: [.b], latitude: latitude, longitude: -73.9, borough: .manhattan)
+        }
+        let stations = [station("7 Av", 40.67), station("Start", 40.77), station("7 Av", 40.76), station("End", 40.66)]
+        let shown = LineRouteData.stations(named: ["Start", "7 Av", "7 Av", "Unknown", "End"], from: stations)
+        #expect(shown.map(\.latitude) == [40.77, 40.76, 40.67, 40.66])
     }
 }

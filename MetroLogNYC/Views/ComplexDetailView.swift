@@ -1,15 +1,11 @@
 import SwiftUI
 import SwiftData
 import MapKit
-import OSLog
-
-private let logger = Logger(subsystem: "com.averypeterson.MetroLogNYC", category: "ComplexDetail")
 
 /// Detail view for a station complex or standalone station
 struct ComplexDetailView: View {
     let item: StationDisplayItem
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
     @State private var cameraPosition: MapCameraPosition = .automatic
 
     private var sortedLines: [String] {
@@ -155,11 +151,6 @@ struct ComplexDetailView: View {
     private var visitButton: some View {
         Button {
             item.toggleVisited()
-            do {
-                try modelContext.save()
-            } catch {
-                logger.error("Failed to save visit toggle: \(error.localizedDescription)")
-            }
         } label: {
             Text(item.isVisited ? "Unvisit" : "Visit")
                 .font(.subheadline.bold())

@@ -87,6 +87,9 @@ struct StationMapView: View {
                             .onTapGesture {
                                 selectedStation = station
                             }
+                            .accessibilityAction {
+                                selectedStation = station
+                            }
                         }
                     }
 
@@ -135,6 +138,8 @@ struct StationMapView: View {
                                 .background(.ultraThinMaterial)
                                 .clipShape(Circle())
                         }
+                        .accessibilityLabel("Filter by visit status")
+                        .accessibilityValue(visitedFilter.rawValue)
 
                         // Route lines toggle
                         Button {
@@ -146,6 +151,8 @@ struct StationMapView: View {
                                 .background(.ultraThinMaterial)
                                 .clipShape(Circle())
                         }
+                        .accessibilityLabel("Subway routes")
+                        .accessibilityValue(showRouteLines ? "Shown" : "Hidden")
 
                         Spacer()
 
@@ -163,6 +170,8 @@ struct StationMapView: View {
                                 .background(.ultraThinMaterial)
                                 .clipShape(Circle())
                         }
+                        .accessibilityLabel("Location")
+                        .accessibilityValue(locationService.isLocationEnabled ? "On" : "Off")
 
                         // Reset view button
                         Button {
@@ -179,6 +188,7 @@ struct StationMapView: View {
                                 .background(.ultraThinMaterial)
                                 .clipShape(Circle())
                         }
+                        .accessibilityLabel("Reset map")
                     }
                     .padding()
                     .padding(.bottom, 20)
@@ -246,6 +256,10 @@ struct StationMarker: View {
                     Circle().fill(Color.white).frame(width: size * 0.4, height: size * 0.4)
                 }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(station.name), \(SubwayLine.spokenList(station.lines))")
+            .accessibilityValue(station.visitStatus)
+            .accessibilityAddTraits(.isButton)
     }
 }
 

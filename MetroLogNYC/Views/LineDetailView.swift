@@ -212,6 +212,7 @@ struct LineDetailView: View {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 8) {
                     LineBadge(line: line, size: 28)
+                        .accessibilityHidden(true) // The title says it
                     Text(toolbarTitle)
                         .font(.headline)
                 }
@@ -280,6 +281,9 @@ struct LineProgressHeader: View {
         .padding()
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(officialName)
+        .accessibilityValue("\(visitedCount) of \(totalCount) stops visited, \(progressPercent)%")
         .padding(.horizontal)
         .padding(.vertical, 8)
     }

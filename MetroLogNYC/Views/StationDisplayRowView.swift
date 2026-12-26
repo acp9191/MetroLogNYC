@@ -50,6 +50,11 @@ struct StationDisplayRowView: View {
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(item.name), \(item.borough.rawValue), \(SubwayLine.spokenList(item.lines))")
+        .accessibilityValue(item.visitStatus)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityActivationPoint(.center) // Or it lands on the checkmark, which marks a visit
     }
 
     @ViewBuilder

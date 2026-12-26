@@ -35,17 +35,7 @@ jobs:
       # Runs as a Mac app (Mac Catalyst, enabled for Debug only) because starting
       # an iPhone simulator took minutes and the tests take under a second.
       - name: Build and test
-        run: |
-          xcodebuild test \
-            -project MetroLogNYC.xcodeproj \
-            -scheme MetroLogNYC \
-            -destination 'platform=macOS,variant=Mac Catalyst,arch=arm64' \
-            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
-            -quiet \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY=- \
-            DEVELOPMENT_TEAM= \
-            COMPILER_INDEX_STORE_ENABLE=NO
+        run: scripts/test.sh -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
 
       - name: Upload test results
         if: failure()
@@ -61,12 +51,4 @@ jobs:
       # tests failed, so one push reports every problem.
       - name: Build for release (unsigned)
         if: '!cancelled()'
-        run: |
-          xcodebuild build \
-            -project MetroLogNYC.xcodeproj \
-            -scheme MetroLogNYC \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -quiet \
-            CODE_SIGNING_ALLOWED=NO \
-            COMPILER_INDEX_STORE_ENABLE=NO
+        run: scripts/test.sh --release

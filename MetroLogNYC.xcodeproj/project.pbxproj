@@ -3,32 +3,8 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 77;
 	objects = {
-
-/* Begin PBXBuildFile section */
-		8536CC1D2F1EDE420036F944 /* StationDisplayItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8536CC1C2F1EDE420036F944 /* StationDisplayItem.swift */; };
-		8536CC202F1EDEAA0036F944 /* ComplexDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8536CC1E2F1EDEAA0036F944 /* ComplexDetailView.swift */; };
-		8536CC212F1EDEAA0036F944 /* StationDisplayRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8536CC1F2F1EDEAA0036F944 /* StationDisplayRowView.swift */; };
-		8536CC232F1EE1860036F944 /* LineRouteData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8536CC222F1EE1860036F944 /* LineRouteData.swift */; };
-		8536CC292F1EE9E60036F944 /* LineTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8536CC272F1EE9E60036F944 /* LineTreeView.swift */; };
-		8536CC2B2F1F07FD0036F944 /* SubwayShapeData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8536CC2A2F1F07FD0036F944 /* SubwayShapeData.swift */; };
-		8536CC332F1F08510036F944 /* subway_shapes.json in Resources */ = {isa = PBXBuildFile; fileRef = 8536CC312F1F08510036F944 /* subway_shapes.json */; };
-		8536CC402F2CB0000036F944 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8536CC3F2F2CB0000036F944 /* LocationService.swift */; };
-		8536CC422F2CB0000036F944 /* NearbySuggestionBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8536CC412F2CB0000036F944 /* NearbySuggestionBannerView.swift */; };
-		A1000001232B5F0000000001 /* MetroLogNYC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000001 /* MetroLogNYC.swift */; };
-		A1000001232B5F0000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000002 /* ContentView.swift */; };
-		A1000001232B5F0000000003 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000003 /* HomeView.swift */; };
-		A1000001232B5F0000000004 /* StationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000004 /* StationListView.swift */; };
-		A1000001232B5F0000000005 /* StationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000005 /* StationMapView.swift */; };
-		A1000001232B5F0000000008 /* LineDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000008 /* LineDetailView.swift */; };
-		A1000001232B5F0000000009 /* Station.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000009 /* Station.swift */; };
-		A1000001232B5F0000000010 /* SubwayLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000010 /* SubwayLine.swift */; };
-		A1000001232B5F0000000011 /* StationData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000011 /* StationData.swift */; };
-		A1000001232B5F0000000012 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000012 /* Assets.xcassets */; };
-		A1000001232B5F0000000014 /* StationComplex.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002232B5F0000000014 /* StationComplex.swift */; };
-		B1000000232B5F0000000003 /* TransitDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000232B5F0000000001 /* TransitDataTests.swift */; };
-/* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		B1000000232B5F0000000008 /* PBXContainerItemProxy */ = {
@@ -41,31 +17,35 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		8536CC1C2F1EDE420036F944 /* StationDisplayItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDisplayItem.swift; sourceTree = "<group>"; };
-		8536CC1E2F1EDEAA0036F944 /* ComplexDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComplexDetailView.swift; sourceTree = "<group>"; };
-		8536CC1F2F1EDEAA0036F944 /* StationDisplayRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationDisplayRowView.swift; sourceTree = "<group>"; };
-		8536CC222F1EE1860036F944 /* LineRouteData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineRouteData.swift; sourceTree = "<group>"; };
-		8536CC272F1EE9E60036F944 /* LineTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineTreeView.swift; sourceTree = "<group>"; };
-		8536CC2A2F1F07FD0036F944 /* SubwayShapeData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubwayShapeData.swift; sourceTree = "<group>"; };
-		8536CC312F1F08510036F944 /* subway_shapes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = subway_shapes.json; sourceTree = "<group>"; };
-		8536CC3F2F2CB0000036F944 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
-		8536CC412F2CB0000036F944 /* NearbySuggestionBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbySuggestionBannerView.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000001 /* MetroLogNYC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetroLogNYC.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000003 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000004 /* StationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationListView.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000005 /* StationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationMapView.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000008 /* LineDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineDetailView.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000009 /* Station.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Station.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000010 /* SubwayLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubwayLine.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000011 /* StationData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationData.swift; sourceTree = "<group>"; };
-		A1000002232B5F0000000012 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A1000002232B5F0000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A1000002232B5F0000000014 /* StationComplex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationComplex.swift; sourceTree = "<group>"; };
 		A1000002232B5F0000000099 /* MetroLogNYC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MetroLogNYC.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1000000232B5F0000000001 /* TransitDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitDataTests.swift; sourceTree = "<group>"; };
 		B1000000232B5F0000000002 /* MetroLogNYCTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MetroLogNYCTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C1000000232B5F0000000001 /* Exceptions for "MetroLogNYC" folder in "MetroLogNYC" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A1000005232B5F0000000001 /* MetroLogNYC */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A1000004232B5F0000000002 /* MetroLogNYC */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C1000000232B5F0000000001 /* Exceptions for "MetroLogNYC" folder in "MetroLogNYC" target */,
+			);
+			path = MetroLogNYC;
+			sourceTree = "<group>";
+		};
+		B1000000232B5F0000000013 /* MetroLogNYCTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MetroLogNYCTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A1000003232B5F0000000001 /* Frameworks */ = {
@@ -85,22 +65,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		8536CC322F1F08510036F944 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				8536CC312F1F08510036F944 /* subway_shapes.json */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		8536CC3E2F2CB0000036F944 /* Services */ = {
-			isa = PBXGroup;
-			children = (
-				8536CC3F2F2CB0000036F944 /* LocationService.swift */,
-			);
-			path = Services;
-			sourceTree = "<group>";
-		};
 		A1000004232B5F0000000001 = {
 			isa = PBXGroup;
 			children = (
@@ -110,58 +74,6 @@
 			);
 			sourceTree = "<group>";
 		};
-		A1000004232B5F0000000002 /* MetroLogNYC */ = {
-			isa = PBXGroup;
-			children = (
-				8536CC322F1F08510036F944 /* Resources */,
-				A1000002232B5F0000000001 /* MetroLogNYC.swift */,
-				A1000004232B5F0000000003 /* Views */,
-				A1000004232B5F0000000004 /* Models */,
-				A1000004232B5F0000000005 /* Data */,
-				8536CC3E2F2CB0000036F944 /* Services */,
-				A1000002232B5F0000000012 /* Assets.xcassets */,
-				A1000002232B5F0000000013 /* Info.plist */,
-			);
-			path = MetroLogNYC;
-			sourceTree = "<group>";
-		};
-		A1000004232B5F0000000003 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				8536CC272F1EE9E60036F944 /* LineTreeView.swift */,
-				8536CC1E2F1EDEAA0036F944 /* ComplexDetailView.swift */,
-				8536CC1F2F1EDEAA0036F944 /* StationDisplayRowView.swift */,
-				A1000002232B5F0000000002 /* ContentView.swift */,
-				A1000002232B5F0000000003 /* HomeView.swift */,
-				A1000002232B5F0000000004 /* StationListView.swift */,
-				A1000002232B5F0000000005 /* StationMapView.swift */,
-				A1000002232B5F0000000008 /* LineDetailView.swift */,
-				8536CC412F2CB0000036F944 /* NearbySuggestionBannerView.swift */,
-			);
-			path = Views;
-			sourceTree = "<group>";
-		};
-		A1000004232B5F0000000004 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				8536CC1C2F1EDE420036F944 /* StationDisplayItem.swift */,
-				A1000002232B5F0000000009 /* Station.swift */,
-				A1000002232B5F0000000014 /* StationComplex.swift */,
-				A1000002232B5F0000000010 /* SubwayLine.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		A1000004232B5F0000000005 /* Data */ = {
-			isa = PBXGroup;
-			children = (
-				8536CC2A2F1F07FD0036F944 /* SubwayShapeData.swift */,
-				8536CC222F1EE1860036F944 /* LineRouteData.swift */,
-				A1000002232B5F0000000011 /* StationData.swift */,
-			);
-			path = Data;
-			sourceTree = "<group>";
-		};
 		A1000004232B5F0000000099 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -169,14 +81,6 @@
 				B1000000232B5F0000000002 /* MetroLogNYCTests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		B1000000232B5F0000000013 /* MetroLogNYCTests */ = {
-			isa = PBXGroup;
-			children = (
-				B1000000232B5F0000000001 /* TransitDataTests.swift */,
-			);
-			path = MetroLogNYCTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -193,6 +97,9 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1000004232B5F0000000002 /* MetroLogNYC */,
 			);
 			name = MetroLogNYC;
 			productName = MetroLogNYC;
@@ -211,6 +118,9 @@
 			);
 			dependencies = (
 				B1000000232B5F0000000009 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B1000000232B5F0000000013 /* MetroLogNYCTests */,
 			);
 			name = MetroLogNYCTests;
 			productName = MetroLogNYCTests;
@@ -237,7 +147,7 @@
 				};
 			};
 			buildConfigurationList = A1000007232B5F0000000002 /* Build configuration list for PBXProject "MetroLogNYC" */;
-			compatibilityVersion = "Xcode 14.0";
+			preferredProjectObjectVersion = 77;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -260,8 +170,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8536CC332F1F08510036F944 /* subway_shapes.json in Resources */,
-				A1000001232B5F0000000012 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -279,24 +187,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1000001232B5F0000000001 /* MetroLogNYC.swift in Sources */,
-				8536CC292F1EE9E60036F944 /* LineTreeView.swift in Sources */,
-				A1000001232B5F0000000002 /* ContentView.swift in Sources */,
-				A1000001232B5F0000000003 /* HomeView.swift in Sources */,
-				A1000001232B5F0000000004 /* StationListView.swift in Sources */,
-				A1000001232B5F0000000005 /* StationMapView.swift in Sources */,
-				8536CC2B2F1F07FD0036F944 /* SubwayShapeData.swift in Sources */,
-				A1000001232B5F0000000008 /* LineDetailView.swift in Sources */,
-				8536CC1D2F1EDE420036F944 /* StationDisplayItem.swift in Sources */,
-				8536CC202F1EDEAA0036F944 /* ComplexDetailView.swift in Sources */,
-				8536CC212F1EDEAA0036F944 /* StationDisplayRowView.swift in Sources */,
-				A1000001232B5F0000000009 /* Station.swift in Sources */,
-				A1000001232B5F0000000014 /* StationComplex.swift in Sources */,
-				A1000001232B5F0000000010 /* SubwayLine.swift in Sources */,
-				A1000001232B5F0000000011 /* StationData.swift in Sources */,
-				8536CC232F1EE1860036F944 /* LineRouteData.swift in Sources */,
-				8536CC402F2CB0000036F944 /* LocationService.swift in Sources */,
-				8536CC422F2CB0000036F944 /* NearbySuggestionBannerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -304,7 +194,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B1000000232B5F0000000003 /* TransitDataTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

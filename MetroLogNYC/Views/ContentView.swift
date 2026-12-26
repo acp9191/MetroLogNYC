@@ -3,7 +3,6 @@ import SwiftData
 
 /// Main content view with tab navigation
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(LocationService.self) private var locationService
     @State private var selectedTab = 0
 

@@ -5,7 +5,6 @@ import SwiftData
 struct LineDetailView: View {
     let line: String
     @Query private var stations: [Station]
-    @Query private var complexes: [StationComplex]
     @State private var selectedItem: StationDisplayItem?
 
     private var lineStations: [Station] {
@@ -128,40 +127,6 @@ struct LineDetailView: View {
         return sections
     }
 
-    /// Determine the position of a station in the tree
-    /// - Parameters:
-    ///   - globalIndex: Index in the full station list
-    ///   - totalCount: Total number of stations
-    ///   - isFirstInSection: Whether this is the first station in the borough section
-    ///   - isLastInSection: Whether this is the last station in the borough section
-    ///   - isBranchPoint: Whether this station is where a branch connects
-    private func stationPosition(
-        globalIndex: Int,
-        totalCount: Int,
-        isFirstInSection: Bool,
-        isLastInSection: Bool,
-        isBranchPoint: Bool
-    ) -> StationPosition {
-        if isBranchPoint {
-            return .branchPoint
-        }
-        // First station of entire line
-        if globalIndex == 0 {
-            return .first
-        }
-        // Last station of entire line
-        if globalIndex == totalCount - 1 {
-            return .last
-        }
-        // Everything else is middle (line continues through)
-        return .middle
-    }
-
-    /// Check if a station is a branch point
-    private func isBranchPoint(_ station: Station) -> Bool {
-        routeData.branches.contains { $0.branchPoint == station.name }
-    }
-
     /// Get stations from name list, using proximity to disambiguate duplicates
     /// - Parameters:
     ///   - names: List of station names in route order
@@ -212,14 +177,8 @@ struct LineDetailView: View {
         ForEach(Array(boroughGroups.enumerated()), id: \.element.id) { groupIndex, group in
             Section(header: Text(group.borough.rawValue)) {
                 ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
-                    let currentGlobalIndex = boroughGroups[0..<groupIndex].reduce(0) { $0 + $1.stations.count } + localIndex
-                    let position = stationPosition(
-                        globalIndex: currentGlobalIndex,
-                        totalCount: allStations.count,
-                        isFirstInSection: localIndex == 0,
-                        isLastInSection: localIndex == group.stations.count - 1,
-                        isBranchPoint: false
-                    )
+                    let position: StationPosition = station.id == allStations.first?.id ? .first
+                        : station.id == allStations.last?.id ? .last : .middle
                     treeStationRow(station: station, position: position, isBranch: false)
                 }
             }

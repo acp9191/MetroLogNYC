@@ -41,10 +41,4 @@ final class StationComplex {
         let allLineArrays = stations.flatMap { $0.lines }
         return Array(Set(allLineArrays)).sorted()
     }
-
-    /// Lines formatted as a string for display
-    var linesDescription: String {
-        allLines.joined(separator: " ")
-    }
-
 }

@@ -29,11 +29,6 @@ final class Station {
         set { boroughRawValue = newValue.rawValue }
     }
 
-    /// Type-safe subway lines accessor
-    var subwayLines: [SubwayLine] {
-        lines.compactMap { SubwayLine.from($0) }
-    }
-
     /// Whether the user has visited this station
     var isVisited: Bool
 
@@ -72,11 +67,6 @@ final class Station {
     func toggleVisited() {
         isVisited.toggle()
         visitedDate = isVisited ? Date() : nil
-    }
-
-    /// Lines formatted as a string for display
-    var linesDescription: String {
-        lines.joined(separator: " ")
     }
 }
 

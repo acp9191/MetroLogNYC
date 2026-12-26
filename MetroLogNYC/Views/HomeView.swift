@@ -5,7 +5,6 @@ import SwiftData
 struct HomeView: View {
     @Query private var stations: [Station]
     @Query private var complexes: [StationComplex]
-    @State private var selectedLine: String?
 
     /// Visited/total tallies computed in a single pass over the display items.
     /// Avoids rebuilding the display-item list (and re-scanning it) once per card.

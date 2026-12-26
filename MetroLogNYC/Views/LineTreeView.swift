@@ -174,65 +174,6 @@ struct TreeStationRow: View {
     }
 }
 
-/// Header for a branch section in the tree
-struct BranchHeader: View {
-    let branchName: String
-    let branchPoint: String
-    let lineColor: Color
-    let isTopBranch: Bool
-
-    private let treeWidth: CGFloat = 40
-    private let lineWidth: CGFloat = 4
-
-    var body: some View {
-        HStack(spacing: 0) {
-            // Tree connector showing branch split
-            ZStack {
-                GeometryReader { geometry in
-                    Path { path in
-                        let mainX = treeWidth * 0.5
-                        let branchX = treeWidth * 0.85
-                        let height = geometry.size.height
-
-                        // Main line continues
-                        path.move(to: CGPoint(x: mainX, y: 0))
-                        path.addLine(to: CGPoint(x: mainX, y: height))
-
-                        // Branch splits off
-                        if isTopBranch {
-                            path.move(to: CGPoint(x: branchX, y: height))
-                            path.addQuadCurve(
-                                to: CGPoint(x: mainX, y: height * 0.3),
-                                control: CGPoint(x: branchX, y: height * 0.3)
-                            )
-                        } else {
-                            path.move(to: CGPoint(x: mainX, y: height * 0.7))
-                            path.addQuadCurve(
-                                to: CGPoint(x: branchX, y: height),
-                                control: CGPoint(x: branchX, y: height * 0.7)
-                            )
-                        }
-                    }
-                    .stroke(lineColor, lineWidth: lineWidth)
-                }
-            }
-            .frame(width: treeWidth, height: 50)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(branchName) Branch")
-                    .font(.subheadline.bold())
-                    .foregroundStyle(lineColor)
-                Text("Branches at \(branchPoint)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-        }
-        .padding(.vertical, 8)
-    }
-}
-
 #Preview {
     let station = Station(
         name: "East 180 St",

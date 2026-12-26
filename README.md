@@ -30,10 +30,6 @@ An iOS app to track your NYC subway station visits.
 - SwiftData
 - MapKit
 
-## Screenshots
-
-[Add screenshots here]
-
 ## Privacy
 
 See [Privacy Policy](PRIVACY.md)

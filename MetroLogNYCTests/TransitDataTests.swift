@@ -138,3 +138,19 @@ struct StoredDataTests {
         #expect(try context.fetch(FetchDescriptor<StationComplex>()).map(\.name) == ["New Complex"])
     }
 }
+
+@MainActor
+struct LineSectionTests {
+
+    @Test func enteringABoroughTwiceMakesTwoDistinctSections() {
+        // Like the M, which starts and ends in Queens
+        let boroughs: [Borough] = [.queens, .queens, .brooklyn, .manhattan, .queens]
+        let stations = boroughs.map { Station(name: "Stop", lines: [.m], latitude: 40.7, longitude: -73.9, borough: $0) }
+
+        let sections = LineDetailView.stationsByBorough(stations)
+
+        #expect(sections.map(\.borough) == [.queens, .brooklyn, .manhattan, .queens])
+        #expect(sections.flatMap(\.stations).map(\.id) == stations.map(\.id))
+        #expect(Set(sections.map(\.id)).count == sections.count)
+    }
+}

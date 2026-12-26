@@ -106,29 +106,26 @@ struct LineDetailView: View {
         SubwayLine.from(line)?.color ?? .gray
     }
 
-    /// Group stations by borough while maintaining route order
-    private func stationsByBorough(_ stations: [Station]) -> [(borough: Borough, stations: [Station])] {
-        var result: [(borough: Borough, stations: [Station])] = []
-        var currentBorough: Borough?
-        var currentStations: [Station] = []
+    /// A run of consecutive stops in one borough. A line can enter the same borough twice
+    /// (the M starts and ends in Queens), so the borough alone doesn't identify a section.
+    struct BoroughSection: Identifiable {
+        let borough: Borough
+        var stations: [Station]
 
+        var id: UUID { stations[0].id }
+    }
+
+    /// Group stations by borough while maintaining route order
+    static func stationsByBorough(_ stations: [Station]) -> [BoroughSection] {
+        var sections: [BoroughSection] = []
         for station in stations {
-            if station.borough != currentBorough {
-                if let borough = currentBorough, !currentStations.isEmpty {
-                    result.append((borough, currentStations))
-                }
-                currentBorough = station.borough
-                currentStations = [station]
+            if station.borough == sections.last?.borough {
+                sections[sections.count - 1].stations.append(station)
             } else {
-                currentStations.append(station)
+                sections.append(BoroughSection(borough: station.borough, stations: [station]))
             }
         }
-
-        if let borough = currentBorough, !currentStations.isEmpty {
-            result.append((borough, currentStations))
-        }
-
-        return result
+        return sections
     }
 
     /// Determine the position of a station in the tree
@@ -201,9 +198,6 @@ struct LineDetailView: View {
         } else if let bottomBranch = routeData.bottomBranches.first {
             // Has bottom branch (like A train) - show git-style split
             gitStyleBottomBranchContent(bottomBranch)
-        } else if let topBranch = routeData.topBranches.first {
-            // Has top branch (like 5 train) - show git-style merge
-            gitStyleTopBranchContent(topBranch)
         } else {
             simpleTreeContent
         }
@@ -213,9 +207,9 @@ struct LineDetailView: View {
     @ViewBuilder
     private var simpleTreeContent: some View {
         let allStations = orderedStations
-        let boroughGroups = stationsByBorough(allStations)
+        let boroughGroups = Self.stationsByBorough(allStations)
 
-        ForEach(Array(boroughGroups.enumerated()), id: \.element.borough) { groupIndex, group in
+        ForEach(Array(boroughGroups.enumerated()), id: \.element.id) { groupIndex, group in
             Section(header: Text(group.borough.rawValue)) {
                 ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
                     let currentGlobalIndex = boroughGroups[0..<groupIndex].reduce(0) { $0 + $1.stations.count } + localIndex
@@ -242,9 +236,9 @@ struct LineDetailView: View {
         let branchStations = stationsForBranch(branch)
 
         // Group stations before split by borough
-        let boroughGroupsBefore = stationsByBorough(stationsBeforeSplit)
+        let boroughGroupsBefore = Self.stationsByBorough(stationsBeforeSplit)
 
-        ForEach(Array(boroughGroupsBefore.enumerated()), id: \.element.borough) { groupIndex, group in
+        ForEach(Array(boroughGroupsBefore.enumerated()), id: \.element.id) { groupIndex, group in
             Section(header: Text(group.borough.rawValue)) {
                 ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
                     let currentGlobalIndex = boroughGroupsBefore[0..<groupIndex].reduce(0) { $0 + $1.stations.count } + localIndex
@@ -267,8 +261,8 @@ struct LineDetailView: View {
 
         // Far Rockaway branch continues as the main line visually (connects from Rockaway Blvd)
         if !branchStations.isEmpty {
-            let branchBoroughs = stationsByBorough(branchStations)
-            ForEach(Array(branchBoroughs.enumerated()), id: \.element.borough) { groupIndex, group in
+            let branchBoroughs = Self.stationsByBorough(branchStations)
+            ForEach(Array(branchBoroughs.enumerated()), id: \.element.id) { groupIndex, group in
                 let sectionTitle = groupIndex == 0 ? "To \(branch.name)" : group.borough.rawValue
                 Section(header: Text(sectionTitle)) {
                     ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
@@ -276,44 +270,6 @@ struct LineDetailView: View {
                         let position: StationPosition = isLast ? .last : .middle
                         treeStationRow(station: station, position: position, isBranch: false)
                     }
-                }
-            }
-        }
-    }
-
-    /// Git-style tree for lines with a top branch (merge, like 5 train)
-    /// Branch shown first indented, then merges into main line
-    @ViewBuilder
-    private func gitStyleTopBranchContent(_ branch: LineRouteData.Branch) -> some View {
-        let branchStations = stationsForBranch(branch)
-
-        // Branch stations (shown first, indented)
-        if !branchStations.isEmpty {
-            let branchBoroughs = stationsByBorough(branchStations)
-            ForEach(Array(branchBoroughs.enumerated()), id: \.element.borough) { groupIndex, group in
-                Section(header: Text("\(branch.name) Branch - \(group.borough.rawValue)")) {
-                    ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
-                        let isFirst = groupIndex == 0 && localIndex == 0
-                        let isLast = groupIndex == branchBoroughs.count - 1 && localIndex == group.stations.count - 1
-                        let position: StationPosition = isFirst ? .first : (isLast ? .last : .middle)
-                        treeStationRow(station: station, position: position, isBranch: true)
-                    }
-                }
-            }
-        }
-
-        // Main line stations (branch merges in at first station)
-        let allStations = orderedStations
-        let boroughGroups = stationsByBorough(allStations)
-
-        ForEach(Array(boroughGroups.enumerated()), id: \.element.borough) { groupIndex, group in
-            Section(header: Text(group.borough.rawValue)) {
-                ForEach(Array(group.stations.enumerated()), id: \.element.id) { localIndex, station in
-                    let currentGlobalIndex = boroughGroups[0..<groupIndex].reduce(0) { $0 + $1.stations.count } + localIndex
-                    let isFirst = currentGlobalIndex == 0
-                    let isLast = currentGlobalIndex == allStations.count - 1
-                    let position: StationPosition = isFirst ? .branchPoint : (isLast ? .last : .middle)
-                    treeStationRow(station: station, position: position, isBranch: false)
                 }
             }
         }

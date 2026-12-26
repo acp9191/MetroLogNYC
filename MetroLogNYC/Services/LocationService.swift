@@ -31,7 +31,7 @@ final class LocationService: NSObject {
     @ObservationIgnored private var modelContext: ModelContext?
 
     /// Radius in meters to detect nearby stations
-    @ObservationIgnored private let proximityRadius: CLLocationDistance = 75
+    static let proximityRadius: CLLocationDistance = 75
 
     /// Cooldown between suggestions for a specific station in seconds (5 minutes)
     @ObservationIgnored private let suggestionCooldown: TimeInterval = 300
@@ -44,7 +44,7 @@ final class LocationService: NSObject {
 
     /// Every stop with its location, kept so location updates don't reload the database.
     /// The stations inside are live, so visits made elsewhere still show up here.
-    @ObservationIgnored private var stops: [(item: StationDisplayItem, location: CLLocation)] = []
+    @ObservationIgnored private var stops: [NearbyStop] = []
 
     // MARK: - Initialization
 
@@ -139,36 +139,21 @@ final class LocationService: NSObject {
               let complexes = try? modelContext.fetch(FetchDescriptor<StationComplex>()) else {
             return
         }
-        stops = StationDisplayItem.createDisplayItems(stations: stations, complexes: complexes).map { item in
-            let center = item.centerCoordinate
-            return (item, CLLocation(latitude: center.latitude, longitude: center.longitude))
-        }
+        stops = StationDisplayItem.createDisplayItems(stations: stations, complexes: complexes).map(NearbyStop.init)
     }
 
     private func checkForNearbyStations(at location: CLLocation) {
         if stops.isEmpty { loadStops() }
 
-        // Find the nearest unvisited station within radius
-        var nearestItem: StationDisplayItem?
-        var nearestDistance: CLLocationDistance = .infinity
-
-        let now = Date()
         // Prune cooldowns that have already expired to keep the dict small
+        let now = Date()
         dismissedStationTimes = dismissedStationTimes.filter { now.timeIntervalSince($0.value) < suggestionCooldown }
-        for (item, itemLocation) in stops {
-            // Skip if dismissed within cooldown period
-            if let dismissedTime = dismissedStationTimes[item.id],
-               now.timeIntervalSince(dismissedTime) < suggestionCooldown {
-                continue
-            }
 
-            let distance = location.distance(from: itemLocation)
-
-            if distance <= proximityRadius && distance < nearestDistance && !item.isVisited {
-                nearestDistance = distance
-                nearestItem = item
-            }
-        }
+        let nearestItem = NearbyStop.nearestUnvisited(
+            in: stops.filter { dismissedStationTimes[$0.item.id] == nil },
+            to: location,
+            within: Self.proximityRadius
+        )
 
         // Hysteresis: if we already suggested this station and user is still in range, don't re-suggest
         if let nearest = nearestItem {
@@ -185,6 +170,36 @@ final class LocationService: NSObject {
                 currentSuggestionId = nil
             }
         }
+    }
+}
+
+// MARK: - Nearby Stops
+
+/// A stop and where its stations are. A complex can be hundreds of meters across,
+/// so being near it means being near any of its stations, not its center.
+struct NearbyStop {
+    let item: StationDisplayItem
+    let locations: [CLLocation]
+
+    init(item: StationDisplayItem) {
+        self.item = item
+        self.locations = item.stations.map { CLLocation(latitude: $0.latitude, longitude: $0.longitude) }
+    }
+
+    func distance(from location: CLLocation) -> CLLocationDistance {
+        locations.map { location.distance(from: $0) }.min() ?? .infinity
+    }
+
+    static func nearestUnvisited(
+        in stops: [NearbyStop],
+        to location: CLLocation,
+        within radius: CLLocationDistance
+    ) -> StationDisplayItem? {
+        stops
+            .map { (item: $0.item, distance: $0.distance(from: location)) }
+            .filter { $0.distance <= radius && !$0.item.isVisited }
+            .min { $0.distance < $1.distance }?
+            .item
     }
 }
 
